@@ -1,69 +1,47 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { services } from "./constants/services";
-import { locations } from "./constants/locations";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-import { locationSlug } from "./constants/commons";
-
-
-const slugToTitle = (slug: string) => {
-  return slug
-    .split("-")
-    .map((word) => word[0].toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
-
-const toSlug = (value: string) =>
-  value
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^a-z0-9-]/g, "");
+import { useEffect, useRef, useState } from "react";
+import { publishedAreaLinks } from "@/app/data/published-pages";
+import { locations, services } from "@/app/data/site";
 
 export default function DropdownClient() {
-
   const [open, setOpen] = useState(false);
-  const [activeService, setActiveService] = useState<string | null>(null);
-
-  const pathname = usePathname();
+  const [activeService, setActiveService] = useState(services[0]?.slug);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
 
-  /* close on navigation */
   useEffect(() => {
-    setOpen(false);
-    setActiveService(null);
+    const id = window.requestAnimationFrame(() => setOpen(false));
+    return () => window.cancelAnimationFrame(id);
   }, [pathname]);
 
-  /* click outside */
   useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+    const onClick = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setOpen(false);
-        setActiveService(null);
       }
     };
 
-    document.addEventListener("mousedown", handleClick);
-
-    return () => document.removeEventListener("mousedown", handleClick);
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
   }, []);
 
-  /* esc key */
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        setActiveService(null);
-      }
-    };
-
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, []);
+  const active =
+    services.find((service) => service.slug === activeService) ?? services[0];
+  const activeLocations = publishedAreaLinks
+    .filter((item) => item.serviceSlug === active.slug)
+    .map((item) =>
+      locations.find((location) => location.slug === item.locationSlug)
+    )
+    .filter((location): location is NonNullable<typeof location> =>
+      Boolean(location)
+    );
 
   return (
     <div
@@ -72,92 +50,62 @@ export default function DropdownClient() {
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >
-
-      {/* button */}
       <button
         aria-expanded={open}
         aria-haspopup="menu"
-        onClick={() => setOpen(!open)}
-        className="relative px-4 py-2 font-medium text-white hover:text-orange-500 transition"
+        className="text-sm font-medium text-[#343827] transition hover:text-[#c73549]"
+        onClick={() => setOpen((value) => !value)}
       >
         Services
-
-        <span className="absolute left-0 bottom-0 h-[2px] w-0 bg-orange-500 transition-all group-hover:w-full" />
       </button>
 
-      {/* main dropdown */}
       <AnimatePresence>
-
         {open && (
-
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="absolute left-0 mt-3 w-[300px] bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl shadow-2xl rounded-xl border border-gray-200 dark:border-gray-700 z-50"
+            exit={{ opacity: 0, y: 8 }}
+            className="absolute right-0 top-9 z-[90] grid w-[720px] grid-cols-[240px_1fr] overflow-hidden rounded-xl border border-[#dfe5d2] bg-white shadow-2xl"
           >
-
-            {services.map((service) => (
-
-              <div
-                key={slugToTitle(service)}
-                onMouseEnter={() => setActiveService(service)}
-                className="relative"
-              >
-
+            <div className="border-r border-[#dfe5d2] bg-[#f6f7f2] p-3">
+              {services.map((service) => (
                 <Link
-                  href={`/services/${service}`}
-                  className="block px-5 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition"
+                  key={service.slug}
+                  href={`/services/${service.slug}`}
+                  onMouseEnter={() => setActiveService(service.slug)}
+                  className={`block rounded-lg px-3 py-3 text-sm font-semibold transition ${
+                    active.slug === service.slug
+                      ? "bg-[#546a2f] text-white"
+                      : "text-[#343827] hover:bg-[#eef2df]"
+                  }`}
                 >
-                  {slugToTitle(service)}
+                  {service.title}
                 </Link>
+              ))}
+            </div>
 
-                {/* submenu */}
-                <AnimatePresence>
-
-                  {activeService === service && (
-
-                    <motion.div
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -10 }}
-                      transition={{ duration: 0.2 }}
-                      className="absolute top-0 left-full ml-2 w-[320px] bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl shadow-xl rounded-xl border border-gray-200 dark:border-gray-700 max-h-[420px] overflow-y-auto"
-                    >
-
-                      <div className="p-3 border-b text-xs font-semibold text-gray-500 uppercase">
-                        Locations
-                      </div>
-
-                      {locations.map((location,index) => (
-
-                        <Link
-                          key={`${slugToTitle(service)}-${locationSlug(location)}-${index}`}
-                          href={`/services/${service}/${toSlug(location)}`}
-                          className="block px-5 py-3 text-sm hover:bg-orange-50 text-gray-700 dark:hover:bg-gray-700 transition"
-                        >
-                          {slugToTitle(service)} in {slugToTitle(location)}
-                        </Link>
-
-                      ))}
-
-                    </motion.div>
-
-                  )}
-
-                </AnimatePresence>
-
+            <div className="p-4">
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#6a7d79]">
+                Useful Area Links
+              </p>
+              <div className="grid max-h-96 grid-cols-2 gap-2 overflow-y-auto pr-2">
+                {activeLocations.map((location) => (
+                  <Link
+                    key={`${active.slug}-${location.slug}`}
+                    href={`/services/${active.slug}/${location.slug}`}
+                    className="rounded-lg border border-transparent px-3 py-2 text-sm text-[#343827] transition hover:border-[#dfe5d2] hover:bg-[#eef2df]"
+                  >
+                    <span className="block font-medium">{location.name}</span>
+                    <span className="text-xs text-[#6a7d79]">
+                      {location.pincode}
+                    </span>
+                  </Link>
+                ))}
               </div>
-
-            ))}
-
+            </div>
           </motion.div>
-
         )}
-
       </AnimatePresence>
-
     </div>
   );
 }

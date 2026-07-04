@@ -1,94 +1,68 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
-import "./globals.css";
-import { GoogleTagManager } from "@next/third-parties/google";
 import FloatingButtons from "@/app/components/FloatingButtons";
+import {
+  absoluteUrl,
+  services,
+  siteConfig,
+} from "@/app/data/site";
+import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
   display: "swap",
 });
 
-const siteUrl = "https://jyoshnainvisiblegrills.com";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-
+  metadataBase: new URL(siteConfig.siteUrl),
+  applicationName: siteConfig.appName,
   title: {
-    default:
-      "Jyoshna Invisible Grills & Safety Nets | Premium Balcony Protection",
-    template: "%s | Jyoshna Invisible Grills",
+    default: `${siteConfig.appName} | Safety Nets and Invisible Grills`,
+    template: `%s | ${siteConfig.appName}`,
   },
-
   description:
-    "Expert installation of invisible grills and safety nets for balconies, windows, and ducts in Visakhapatnam. Protect your family with durable, elegant balcony safety solutions.",
-
+    "Balcony safety nets, pigeon safety nets, invisible grills, sports nets, and bird spikes installation across Bangalore service locations.",
   keywords: [
-    "invisible grills",
-    "safety nets",
-    "balcony safety nets",
-    "bird nets",
-    "pigeon nets",
-    "anti fall nets",
-    "invisible grills in Visakhapatnam",
-    "balcony safety nets in Vizag",
+    siteConfig.appName,
+    ...services.map((service) => service.title),
+    "Bangalore safety nets",
+    "balcony safety net installation",
+    "bird spikes installation",
   ],
-
-  authors: [{ name: "Jyoshna Invisible Grills" }],
-  creator: "Jyoshna Invisible Grills",
-  publisher: "Jyoshna Invisible Grills",
-
-  applicationName: "Jyoshna Invisible Grills",
-
+  authors: [{ name: siteConfig.appName }],
+  creator: siteConfig.appName,
+  publisher: siteConfig.appName,
   icons: {
-    icon: [
-      { url: "/favicon.ico" },
-      {
-        url: "/icon.png",
-        type: "image/png",
-        sizes: "512x512",
-      },
-    ],
-    apple: [
-      {
-        url: "/apple-icon.png",
-        type: "image/png",
-        sizes: "180x180",
-      },
-    ],
-    shortcut: ["/favicon.ico"],
+    icon: [{ url: siteConfig.logo, type: "image/svg+xml" }],
+    apple: [{ url: siteConfig.logo, type: "image/svg+xml" }],
   },
-
   alternates: {
-    canonical: siteUrl,
+    canonical: siteConfig.siteUrl,
   },
-
   openGraph: {
-    title: "Jyoshna Invisible Grills & Safety Nets",
+    title: siteConfig.appName,
     description:
-      "Premium invisible grills and safety net installation for balconies, windows, ducts, and apartments in Visakhapatnam.",
-    url: siteUrl,
-    siteName: "Jyoshna Invisible Grills",
+      "Clean, professional installation for balcony nets, pigeon nets, invisible grills, sports nets, and bird spikes.",
+    url: siteConfig.siteUrl,
+    siteName: siteConfig.appName,
     images: [
       {
-        url: "/opengraph-image.webp",
+        url: absoluteUrl(siteConfig.image),
         width: 1200,
         height: 630,
-        alt: "Jyoshna Invisible Grills and Safety Nets installation",
+        alt: `${siteConfig.appName} installation work`,
       },
     ],
     locale: "en_IN",
     type: "website",
   },
-
   twitter: {
     card: "summary_large_image",
-    title: "Jyoshna Invisible Grills",
+    title: siteConfig.appName,
     description:
-      "Premium invisible grills and balcony safety net solutions in Visakhapatnam.",
-    images: ["/opengraph-image.webp"],
+      "Safety net and invisible grill installation across Bangalore service areas.",
+    images: [absoluteUrl(siteConfig.image)],
   },
-
   robots: {
     index: true,
     follow: true,
@@ -105,63 +79,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f97316",
-};
-
-const localBusinessSchema = {
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "@id": `${siteUrl}/#localbusiness`,
-  name: "Jyoshna Invisible Grills",
-  alternateName: "Jyoshna Safety Nets",
-  url: siteUrl,
-  telephone: ["+918106420981", "+919392372421"],
-  logo: `${siteUrl}/icon.png`,
-  image: `${siteUrl}/opengraph-image.webp`,
-  description:
-    "Jyoshna Invisible Grills provides invisible grills, balcony safety nets, pigeon nets, children safety nets, duct nets, and apartment safety solutions in Visakhapatnam.",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Visakhapatnam",
-    addressRegion: "Andhra Pradesh",
-    addressCountry: "IN",
-  },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: 17.6868,
-    longitude: 83.2185,
-  },
-  openingHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-        "Sunday",
-      ],
-      opens: "00:00",
-      closes: "23:59",
-    },
-  ],
-  areaServed: [
-    {
-      "@type": "City",
-      name: "Visakhapatnam",
-    },
-    {
-      "@type": "Place",
-      name: "Vizag",
-    },
-  ],
-  priceRange: "₹₹",
-  sameAs: [
-    "https://www.facebook.com/share/1bcXPJGhhL/",
-    "https://www.instagram.com/jyoshnainvisiblegrills",
-  ],
+  themeColor: "#20221c",
 };
 
 export default function RootLayout({
@@ -171,18 +89,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en-IN" suppressHydrationWarning>
-      <GoogleTagManager gtmId="GTM-MGM8HVBW" />
-
-      <body className={`${inter.className} antialiased`}>
+      <body className={`${inter.className} bg-[#f6f7f2] text-[#20221c] antialiased`}>
         {children}
         <FloatingButtons />
-
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(localBusinessSchema),
-          }}
-        />
       </body>
     </html>
   );

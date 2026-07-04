@@ -1,213 +1,209 @@
-import { Metadata } from "next";
-import Script from "next/script";
-import { ShieldCheck, Users, Award, Target } from "lucide-react";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
+import type { Metadata } from "next";
+import Footer from "@/app/components/Footer";
+import Navbar from "@/app/components/Navbar";
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  localBusinessSchema,
+  organizationSchema,
+  services,
+  siteConfig,
+  webPageSchema,
+  whatsappLink,
+} from "@/app/data/site";
+import { Award, Ruler, ShieldCheck, Wrench } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "About Jyoshna Safety Nets | Trusted Safety Nets Services",
+  title: "About",
   description:
-    "Learn about Jyoshna Safety Nets – experts in balcony safety nets, pigeon nets, invisible grills & child safety solutions. 5000+ installations with 100% satisfaction.",
-  keywords: [
-    "Safety Nets",
-    "Balcony Safety Nets",
-    "Pigeon Nets",
-    "Invisible Grills",
-    "Child Safety Nets",
-    "Best Safety Nets Services",
-  ],
+    "Learn about the safety net and invisible grill installation team serving Bangalore locations.",
+  alternates: {
+    canonical: absoluteUrl("/about"),
+  },
   openGraph: {
-    title: "Jyoshna Safety Nets",
+    title: `About ${siteConfig.appName}`,
     description:
-      "Top-rated safety nets installation company with 5000+ projects completed.",
-    url: "https://jyoshnainvisiblegrills.com/about",
-    siteName: "Jyoshna Safety Nets",
+      "Focused installation for balcony nets, pigeon nets, invisible grills, sports nets, and bird spikes.",
+    url: absoluteUrl("/about"),
+    siteName: siteConfig.appName,
     images: [
       {
-        url: "https://jyoshnainvisiblegrills.com/og-image.webp",
+        url: absoluteUrl(siteConfig.image),
         width: 1200,
         height: 630,
+        alt: `${siteConfig.appName} work`,
       },
     ],
-    locale: "en_IN",
     type: "website",
+    locale: "en_IN",
   },
 };
 
 export default function AboutPage() {
+  const schema = [
+    organizationSchema(),
+    localBusinessSchema(),
+    webPageSchema({
+      path: "/about",
+      name: `About ${siteConfig.appName}`,
+      description:
+        "About the team handling balcony safety nets, pigeon safety nets, invisible grills, sports nets, and bird spike installation.",
+      type: "AboutPage",
+    }),
+    breadcrumbSchema([
+      { name: "Home", url: "/" },
+      { name: "About", url: "/about" },
+    ]),
+  ];
+
+  const values = [
+    {
+      icon: ShieldCheck,
+      title: "Safety first",
+      text: "Every plan starts with site measurement, fall-risk checks, and the right installation method.",
+    },
+    {
+      icon: Ruler,
+      title: "Custom fit",
+      text: "Nets, grills, and spikes are measured for the actual balcony, ledge, terrace, or practice area.",
+    },
+    {
+      icon: Wrench,
+      title: "Clean fixing",
+      text: "The team focuses on neat anchors, tidy alignment, and finish that suits daily home use.",
+    },
+    {
+      icon: Award,
+      title: "Service focus",
+      text: "The service catalog stays focused on the installation categories customers ask for most.",
+    },
+  ];
+
   return (
-    <div className="relative min-h-screen bg-neutral-950 text-white overflow-hidden">
+    <div className="min-h-screen bg-[#f6f7f2] text-[#20221c]">
       <Navbar />
 
-      {/* JSON-LD Schema */}
-      <Script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "LocalBusiness",
-            name: "Jyoshna Safety Nets",
-            image: "https://jyoshnainvisiblegrills.com/jyoshna-invisible-grills-logo.webp",
-            "@id": "https://jyoshnainvisiblegrills.com",
-            url: "https://jyoshnainvisiblegrills.com",
-            telephone: "+91-9876543210",
-            address: {
-              "@type": "PostalAddress",
-              addressCountry: "IN",
-            },
-            description:
-              "Professional safety nets installation services including balcony nets, pigeon nets, invisible grills and child safety nets.",
-            areaServed: [
-          "Visakhapatnam",
-          "Hyderabad",
-          "Bangalore"
-        ],
-        priceRange: "20-500",
-            serviceType: [
-              "Balcony Safety Nets",
-              "Pigeon Safety Nets",
-              "Invisible Grills",
-              "Child Safety Nets",
-              "Anti Bird Nets",
-              "Monkey Safety Nets",
-              "Customized Safety Solutions"
-            ],
-          }),
-        }}
-      />
+      <main>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(schema),
+          }}
+        />
 
-      {/* Background */}
-      <div className="absolute -top-40 -left-40 w-[500px] h-[500px] bg-orange-500/20 blur-[200px]" />
-      <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-indigo-500/20 blur-[220px]" />
-
-      <div className="relative z-10 max-w-[1200px] mx-auto px-6 pt-20 pb-28">
-
-        {/* HERO */}
-        <div className="text-center mb-24">
-          <h1 className="text-5xl font-bold mb-6 leading-tight">
-            About <span className="text-orange-400">Jyoshna Safety Nets</span>
-          </h1>
-
-          <p className="text-neutral-400 max-w-2xl mx-auto text-lg">
-            We are a trusted safety solutions provider specializing in high-quality safety nets
-            designed to protect families, children, pets, and properties. With years of experience
-            and thousands of successful installations, we deliver safety you can rely on.
-          </p>
-        </div>
-
-        {/* FEATURES */}
-        <div className="grid md:grid-cols-4 gap-6 mb-24">
-          {[
-            {
-              icon: <ShieldCheck size={24} />,
-              title: "Safety First",
-              text: "Premium-grade materials for maximum durability and protection.",
-            },
-            {
-              icon: <Users size={24} />,
-              title: "Trusted Experts",
-              text: "Skilled professionals with real-world installation experience.",
-            },
-            {
-              icon: <Award size={24} />,
-              title: "Quality Assurance",
-              text: "Long-lasting installations backed by strong workmanship.",
-            },
-            {
-              icon: <Target size={24} />,
-              title: "Customer Focus",
-              text: "Customized safety solutions tailored to your needs.",
-            },
-          ].map((item, i) => (
-            <div
-              key={i}
-              
-              className="p-6 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl hover:bg-white/10 transition shadow-lg"
-            >
-              <div className="text-orange-400 mb-3">{item.icon}</div>
-              <h3 className="font-semibold mb-1">{item.title}</h3>
-              <p className="text-neutral-400 text-sm">{item.text}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* ABOUT */}
-        <div className="grid lg:grid-cols-2 gap-14 items-center mb-24">
-          <div
-            
-            
-            
-          >
-            <h2 className="text-3xl font-semibold mb-6">Who We Are</h2>
-
-            <p className="text-neutral-400 mb-4">
-              Jyoshna Safety Nets is a leading provider of balcony safety nets, pigeon nets,
-              invisible grills, and customized protection systems for residential and commercial
-              spaces.
+        <section className="bg-white px-6 py-14 md:py-20">
+          <div className="mx-auto max-w-7xl">
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#6d8c35]">
+              About
             </p>
-
-            <p className="text-neutral-400">
-              Our mission is simple — to make every home safer. We combine advanced installation
-              techniques, durable materials, and affordable pricing to deliver industry-leading
-              safety solutions.
+            <h1 className="mt-4 max-w-4xl text-4xl font-bold leading-tight text-[#20221c] md:text-6xl">
+              Focused safety installation for homes and apartments
+            </h1>
+            <p className="mt-6 max-w-3xl text-lg leading-8 text-[#606451]">
+              {siteConfig.appName} provides balcony safety nets, pigeon safety
+              nets, invisible grills, sports nets, and bird spikes installation
+              across Bengaluru, Mysuru, and nearby service areas.
             </p>
           </div>
+        </section>
 
-          <div className="p-10 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl shadow-xl">
-            <h3 className="text-xl font-semibold mb-4">Our Services</h3>
-
-            <ul className="space-y-2 text-neutral-400">
-              <li>• Invisible Grills</li>
-              <li>• Balcony Safety Nets</li>
-              <li>• Pigeon Nets</li>
-              <li>• Anti Bird Nets</li>
-              <li>• Children Safety Nets</li>
-              <li>• Monkey Safety Nets</li>
-              <li>• Cat Safety Nets</li>
-              <li>• Customized Safety Solutions</li>
-            </ul>
+        <section className="px-6 py-14">
+          <div className="mx-auto grid max-w-7xl gap-4 md:grid-cols-4">
+            {values.map(({ icon: Icon, title, text }) => (
+              <div
+                key={title}
+                className="rounded-lg border border-[#dfe5d2] bg-white p-5"
+              >
+                <Icon className="mb-3 text-[#c73549]" size={24} />
+                <h2 className="font-bold text-[#20221c]">{title}</h2>
+                <p className="mt-2 text-sm leading-6 text-[#606451]">
+                  {text}
+                </p>
+              </div>
+            ))}
           </div>
-        </div>
+        </section>
 
-        {/* STATS */}
-        <div className="grid md:grid-cols-3 gap-6 mb-24 text-center">
-          {[
-            { number: "5000+", label: "Installations Completed" },
-            { number: "100%", label: "Customer Satisfaction" },
-            { number: "5+ Years", label: "Experience" },
-          ].map((item, i) => (
-            <div
-              key={i}
-              
-              className="p-8 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl"
-            >
-              <h3 className="text-3xl font-bold text-orange-400 mb-2">
-                {item.number}
-              </h3>
-              <p className="text-neutral-400">{item.label}</p>
+        <section className="bg-[#eef2df] px-6 py-14 md:py-20">
+          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2">
+            <div>
+              <h2 className="text-3xl font-bold text-[#20221c]">
+                What we install
+              </h2>
+              <p className="mt-4 text-sm leading-6 text-[#606451]">
+                Choose from the core services below and pair any service with
+                your nearest service area.
+              </p>
             </div>
-          ))}
-        </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {services.map((service) => (
+                <a
+                  key={service.slug}
+                  href={`/services/${service.slug}`}
+                  className="rounded-lg border border-[#d6ddc3] bg-white p-4 transition hover:border-[#6d8c35]"
+                >
+                  <span className="font-semibold text-[#20221c]">
+                    {service.title}
+                  </span>
+                  <span className="mt-2 block text-sm leading-6 text-[#606451]">
+                    {service.summary}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
 
-        {/* CTA */}
-        <div className="mt-20 p-12 text-center rounded-2xl border border-white/10 bg-gradient-to-r from-orange-500/20 to-indigo-500/20 backdrop-blur-xl">
-          <h2 className="text-3xl font-semibold mb-4">
-            Protect Your Home Today
-          </h2>
+        <section className="px-6 py-14 md:py-20">
+          <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-3">
+            {[
+              {
+                title: "Focused catalogue",
+                text: "The service list stays tight so customers can choose the right fitting without confusion.",
+              },
+              {
+                title: "Area-aware advice",
+                text: "Suggestions change with the building type, access, surface, and common use of the space.",
+              },
+              {
+                title: "Simple communication",
+                text: "Photos, pincode, and a short note are enough to start a useful quote conversation.",
+              },
+            ].map((item) => (
+              <div
+                key={item.title}
+                className="rounded-lg border border-[#dfe5d2] bg-white p-8"
+              >
+                <h2 className="text-xl font-black text-[#20221c]">
+                  {item.title}
+                </h2>
+                <p className="mt-3 text-sm leading-6 text-[#606451]">
+                  {item.text}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
 
-          <p className="text-neutral-300 mb-6">
-            Get professional safety nets installation for your home or apartment.
+        <section className="bg-[#20221c] px-6 py-14 text-center text-white">
+          <h2 className="text-3xl font-bold">Need a site visit?</h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-white/70">
+            Send your service requirement and location pincode to start.
           </p>
-
           <a
-            href="https://wa.me/919876543210"
-            className="inline-block px-8 py-3 bg-orange-500 hover:bg-orange-600 rounded-lg font-semibold shadow-lg shadow-orange-500/40 transition"
+            href={whatsappLink(
+              `Hi, I need a site visit from ${siteConfig.appName}.`
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-block rounded-lg bg-[#c73549] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#9f2537]"
           >
-            Contact on WhatsApp
+            Chat on WhatsApp
           </a>
-        </div>
-      </div>
-      <Footer/>
+        </section>
+      </main>
+
+      <Footer />
     </div>
   );
 }

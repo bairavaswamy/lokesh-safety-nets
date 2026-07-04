@@ -29,9 +29,6 @@ export default function NewsletterPopup() {
 
     localStorage.setItem("newsletter_subscribed", "true");
 
-    // replace with API
-    console.log("Subscribed:", email);
-
     setShow(false);
   };
 

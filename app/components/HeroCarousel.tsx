@@ -1,202 +1,157 @@
 "use client";
 
-import {
-  useState,
-  useEffect,
-  useCallback
-} from "react";
-
 import Image from "next/image";
+import { useEffect, useState } from "react";
+import { siteConfig, whatsappLink } from "@/app/data/site";
+import { ChevronLeft, ChevronRight, MessageCircle, Phone } from "lucide-react";
 
-import {
-  motion,
-  useMotionValue,
-  useTransform,
-  useScroll
-} from "framer-motion";
-
-import PremiumCTA from "./PremiumCTA";
-
-const AUTOPLAY = 8000;
-
-const slides = [
+const heroSlides = [
   {
-    image:
-      "/invisble-grills-installation.webp",
-    title: "Premium Invisible Grills",
-    subtitle: "Jyoshna Invisible Grill",
-    desc: "Luxury balcony protection with high-tensile stainless steel invisible grills."
+    title: "Balcony Nets",
+    text: "Clean balcony safety without blocking air.",
+    image: "/generated/hero-balcony-safety-net.webp",
+    alt: "Balcony safety net fitted across a bright apartment balcony",
+    position: "center center",
+    prompt: "Hi, I need balcony safety net details.",
   },
   {
-    image:
-      "/transparabt-net-installation.webp",
-    title: "Safe Balcony Living",
-    subtitle: "Modern Protection",
-    desc: "Protect children and pets without blocking your balcony view."
+    title: "Terrace Safety Nets",
+    text: "Open terrace edges covered with neat netting.",
+    image: "/generated/hero-terrace-safety-net.webp",
+    alt: "Terrace safety net fitted around an open balcony edge",
+    position: "center center",
+    prompt: "Hi, I need terrace safety net details.",
   },
   {
-    image:
-      "/balcony-safety-nets.webp",
-    title: "Modern Safety Systems",
-    subtitle: "Elegant Design",
-    desc: "Minimalistic safety solutions for modern apartments."
-  }
+    title: "Invisible Grills",
+    text: "Slim safety wires that keep the view open.",
+    image: "/generated/hero-invisible-grill.webp",
+    alt: "Invisible grill cables across a modern balcony view",
+    position: "center center",
+    prompt: "Hi, I need invisible grill details.",
+  },
+  {
+    title: "Sports Nets",
+    text: "Ball-stop netting for terrace play areas.",
+    image: "/generated/hero-sports-net.webp",
+    alt: "Sports net fitted around a rooftop cricket practice area",
+    position: "center center",
+    prompt: "Hi, I need sports net details.",
+  },
+  {
+    title: "Bird Spike Rows",
+    text: "Neat spike lines for ledges and AC shades.",
+    image: "/generated/hero-bird-spikes.webp",
+    alt: "Bird spike row installed neatly along a balcony ledge",
+    position: "center center",
+    prompt: "Hi, I need bird spike details.",
+  },
 ];
 
-export default function CinematicHeroV3() {
-  const [index, setIndex] = useState(0);
-  const [pause, setPause] = useState(false);
+export default function HeroCarousel() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeSlide = heroSlides[activeIndex];
 
-  const progress = useMotionValue(0);
-
-  /* mouse parallax */
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const px = useTransform(mouseX, [-1, 1], [-40, 40]);
-  const py = useTransform(mouseY, [-1, 1], [-30, 30]);
-
-  /* scroll cinematic zoom */
-  const { scrollYProgress } = useScroll();
-  const zoom = useTransform(scrollYProgress, [0, 0.6], [1, 1.2]);
-  const fade = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
-
-  /* navigation */
-  const next = useCallback(() => {
-    setIndex((p) => (p + 1) % slides.length);
-    progress.set(0);
-  }, [progress]);
-
-  const prev = useCallback(() => {
-    setIndex((p) => (p - 1 + slides.length) % slides.length);
-    progress.set(0);
-  }, [progress]);
-
-  /* autoplay FIXED */
   useEffect(() => {
-    if (pause) return;
+    const interval = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % heroSlides.length);
+    }, 5200);
 
-    let start = Date.now();
+    return () => window.clearInterval(interval);
+  }, []);
 
-    const timer = setInterval(() => {
-      const elapsed = Date.now() - start;
-      const value = elapsed / AUTOPLAY;
-
-      if (value >= 1) {
-        next();
-        start = Date.now(); // ✅ reset timer
-        progress.set(0);
-      } else {
-        progress.set(value);
-      }
-    }, 16);
-
-    return () => clearInterval(timer);
-  }, [pause, next, progress]);
-
-  /* keyboard navigation */
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") next();
-      if (e.key === "ArrowLeft") prev();
-    };
-
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [next, prev]);
+  const moveSlide = (direction: number) => {
+    setActiveIndex(
+      (current) => (current + direction + heroSlides.length) % heroSlides.length
+    );
+  };
 
   return (
-    <section className="relative -mt-28 h-[80vh] md:h-[100vh] lg:h-[100vh] w-full overflow-hidden">
-
-      {/* BACKGROUND SLIDES (NO UNMOUNT = NO BLINK) */}
-      {slides.map((slide, i) => (
-        <motion.div
-          key={i}
-          animate={{ opacity: i === index ? 1 : 0 }}
-          transition={{ duration: 1.2, ease: "easeInOut" }}
-          className="absolute inset-0 will-change-opacity"
-        >
-          <motion.div
-            style={{ scale: zoom, x: px, y: py }}
-            className="absolute inset-0"
-          >
-            <Image
-              src={slide.image}
-              alt={slide.title}
-              fill
-              priority
-              sizes="100vw"
-              className="object-fit"
-            />
-          </motion.div>
-
-          {/* gradient */}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-black/80" />
-        </motion.div>
+    <section className="relative min-h-[520px] overflow-hidden bg-[#20221c] text-white md:min-h-[600px]">
+      {heroSlides.map((slide, index) => (
+        <Image
+          key={slide.image}
+          src={slide.image}
+          alt={slide.alt}
+          fill
+          priority={index === 0}
+          sizes="100vw"
+          style={{ objectPosition: slide.position }}
+          className={`object-cover transition-opacity duration-700 ${
+            index === activeIndex ? "opacity-100" : "opacity-0"
+          }`}
+        />
       ))}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,25,20,0.78)_0%,rgba(23,25,20,0.48)_40%,rgba(23,25,20,0.76)_100%)] md:bg-[linear-gradient(90deg,rgba(23,25,20,0.95)_0%,rgba(23,25,20,0.76)_40%,rgba(23,25,20,0.2)_100%)]" />
+      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#f6f7f2] to-transparent" />
 
-      {/* CONTENT */}
-      <motion.div
-        key={index}
-        style={{ opacity: fade }}
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        className="absolute inset-0 flex items-center justify-center px-6"
+      <button
+        type="button"
+        aria-label="Previous hero slide"
+        onClick={() => moveSlide(-1)}
+        className="absolute left-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/16 bg-[#20221c]/42 text-white backdrop-blur transition hover:bg-[#20221c]/62 md:left-6 md:h-12 md:w-12"
       >
-        <div className="max-w-3xl text-center text-white backdrop-blur-lg bg-white/5 border border-white/10 rounded-3xl p-12 shadow-2xl">
+        <ChevronLeft size={22} />
+      </button>
+      <button
+        type="button"
+        aria-label="Next hero slide"
+        onClick={() => moveSlide(1)}
+        className="absolute right-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/16 bg-[#20221c]/42 text-white backdrop-blur transition hover:bg-[#20221c]/62 md:right-6 md:h-12 md:w-12"
+      >
+        <ChevronRight size={22} />
+      </button>
 
-          <p className="tracking-[4px] text-1xl md:text-2xl lg:text-2xl uppercase text-yellow-400 mb-4">
-            {slides[index].subtitle}
-          </p>
+      <div className="relative mx-auto flex min-h-[520px] max-w-7xl flex-col items-center justify-center px-8 py-12 text-center md:min-h-[600px] md:items-start md:px-20 md:py-16 md:text-left lg:px-24">
+        <p className="text-sm font-black uppercase tracking-[0.14em] text-[#e4f06a]">
+          {siteConfig.appName}
+        </p>
+        <h1 className="mt-4 max-w-3xl text-4xl font-black leading-tight md:text-6xl">
+          {activeSlide.title}
+        </h1>
+        <p className="mt-5 max-w-xl text-lg leading-7 text-white/78 md:text-xl md:leading-8">
+          {activeSlide.text}
+        </p>
+        <p className="mt-3 max-w-xl text-sm font-bold leading-6 text-white/72">
+          Bangalore and Mysuru homes. Send photos first, then book a site
+          check.
+        </p>
 
-          <h1 className=" text-2xl md:text-5xl lg:text-5xl md:text-7xl font-bold mb-6">
-            {slides[index].title}
-          </h1>
-
-          <p className="text-lg md:text-xl text-gray-200 mb-10">
-            {slides[index].desc}
-          </p>
-
-          <PremiumCTA />
+        <div className="mt-7 flex w-full flex-col items-center gap-3 md:w-auto md:flex-row md:items-start">
+          <a
+            href={whatsappLink(activeSlide.prompt)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-14 w-full max-w-[330px] items-center justify-center gap-2 rounded-md bg-[#c73549] px-6 py-4 text-base font-black text-white shadow-[0_16px_34px_rgba(0,0,0,0.24)] transition hover:bg-[#9f2537] md:min-h-0 md:w-auto md:px-5 md:py-3 md:text-sm"
+          >
+            <MessageCircle size={18} />
+            WhatsApp Now
+          </a>
+          <a
+            href={siteConfig.phoneHref}
+            className="inline-flex min-h-12 w-full max-w-[330px] items-center justify-center gap-2 rounded-md border border-white/24 bg-black/10 px-5 py-3 text-sm font-bold text-white backdrop-blur transition hover:bg-white/10 md:min-h-0 md:w-auto"
+          >
+            <Phone size={18} />
+            Call {siteConfig.phone}
+          </a>
         </div>
-      </motion.div>
 
-      {/* arrows */}
-      <button
-        onClick={prev}
-        className="absolute left-8 top-1/2 -translate-y-1/2 text-white text-4xl opacity-70 hover:opacity-100"
-      >
-        ‹
-      </button>
-
-      <button
-        onClick={next}
-        className="absolute right-8 top-1/2 -translate-y-1/2 text-white text-4xl opacity-70 hover:opacity-100"
-      >
-        ›
-      </button>
-
-      {/* dots */}
-      <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex gap-4">
-        {slides.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setIndex(i)}
-            className={`rounded-full transition-all ${
-              i === index
-                ? "w-8 h-3 bg-yellow-400"
-                : "w-3 h-3 bg-white/50"
-            }`}
-          />
-        ))}
+        <div className="mt-6 flex items-center justify-center gap-2 md:justify-start">
+          {heroSlides.map((slide, index) => (
+            <button
+              key={slide.title}
+              type="button"
+              aria-label={`Show ${slide.title}`}
+              onClick={() => setActiveIndex(index)}
+              className={`h-2.5 rounded-full transition-all ${
+                index === activeIndex
+                  ? "w-9 bg-[#e4f06a]"
+                  : "w-2.5 bg-white/45 hover:bg-white/70"
+              }`}
+            />
+          ))}
+        </div>
       </div>
-
-      {/* progress bar */}
-      <motion.div
-        className="absolute top-0 left-0 h-[3px] bg-yellow-400 origin-left"
-        style={{ scaleX: progress }}
-      />
     </section>
   );
 }

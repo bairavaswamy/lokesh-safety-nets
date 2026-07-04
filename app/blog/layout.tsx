@@ -1,51 +1,37 @@
 import type { Metadata } from "next";
-import Script from "next/script";
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  itemListSchema,
+  localBusinessSchema,
+  organizationSchema,
+  services,
+  siteConfig,
+  webPageSchema,
+} from "@/app/data/site";
 
 export const metadata: Metadata = {
-  title: "Safety Nets & Invisible Grills Blog | Jyoshna Safety Nets",
+  title: "Safety Guides",
   description:
-    "Explore expert guides on invisible grills, balcony safety nets, and bird protection systems. Learn installation tips, safety benefits, and solutions for modern homes.",
-
-  keywords: [
-    "invisible grills blog",
-    "safety nets blog",
-    "balcony safety tips",
-    "pigeon nets guide",
-    "home safety solutions",
-  ],
-
-  metadataBase: new URL("https://jyoshnainvisiblegrills.com"),
-
+    "Guides for balcony safety nets, pigeon safety nets, invisible grills, sports nets, and bird spikes installation.",
   alternates: {
-    canonical: "https://jyoshnainvisiblegrills.com/blog",
+    canonical: absoluteUrl("/blog"),
   },
-
   openGraph: {
-    title: "Safety Nets & Invisible Grills Blog",
-    description:
-      "Expert guides and tips for balcony safety, invisible grills, and bird nets.",
-    url: "https://jyoshnainvisiblegrills.com/blog",
-    siteName: "Jyoshna Safety Nets",
+    title: `Safety Guides | ${siteConfig.appName}`,
+    description: "Practical installation guides for home safety solutions.",
+    url: absoluteUrl("/blog"),
+    siteName: siteConfig.appName,
     images: [
       {
-        url: "https://jyoshnainvisiblegrills.com/cards/invisble-grills-installation-near-me.webp",
+        url: absoluteUrl(siteConfig.image),
         width: 1200,
         height: 630,
+        alt: `${siteConfig.appName} guides`,
       },
     ],
     type: "website",
     locale: "en_IN",
-  },
-
-  twitter: {
-    card: "summary_large_image",
-    title: "Safety Nets Blog",
-    description: "Guides on safety nets and invisible grills.",
-  },
-
-  robots: {
-    index: true,
-    follow: true,
   },
 };
 
@@ -54,88 +40,44 @@ export default function BlogLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const blogs = [
-    {
-      slug: "/services/invisible-grills",
-      title: "Complete Guide to Invisible Grills for Modern Homes",
-      desc: "Learn how invisible grills improve safety while keeping your home stylish.",
-      img: "/cards/invisble-grills-installation-near-me.webp",
-    },
-    {
-      slug: "/services/balcony-safety-nets",
-      title: "Why Balcony Safety Nets Are Essential for Apartments",
-      desc: "Protect your family with balcony safety net solutions.",
-      img: "/cards/balcony-safety-nets-near-me.webp",
-    },
-    {
-      slug: "/services/anti-bird-nets",
-      title: "Best Anti Bird Net Solutions for Homes",
-      desc: "Stop pigeons and birds effectively.",
-      img: "/cards/anti-bird-net.webp",
-    },
-  ];
-
   const schema = [
-    // ✅ Blog
+    organizationSchema(),
+    localBusinessSchema(),
+    webPageSchema({
+      path: "/blog",
+      name: `${siteConfig.appName} Safety Guides`,
+      description:
+        "Guides for choosing balcony safety nets, pigeon safety nets, invisible grills, sports nets, and bird spike installation.",
+      type: "CollectionPage",
+    }),
     {
       "@context": "https://schema.org",
       "@type": "Blog",
-      name: "Jyoshna Safety Nets Blog",
-      url: "https://jyoshnainvisiblegrills.com/blog",
+      "@id": `${absoluteUrl("/blog")}#blog`,
+      name: `${siteConfig.appName} Safety Guides`,
+      url: absoluteUrl("/blog"),
+      about: services.map((service) => service.title),
     },
-
-    // ✅ Articles
-    ...blogs.map((b) => ({
-      "@context": "https://schema.org",
-      "@type": "Article",
-      headline: b.title,
-      description: b.desc,
-      image: `https://jyoshnainvisiblegrills.com${b.img}`,
-      author: {
-        "@type": "Organization",
-        name: "Jyoshna Safety Nets",
-      },
-      publisher: {
-        "@type": "Organization",
-        name: "Jyoshna Safety Nets",
-        logo: {
-          "@type": "ImageObject",
-          url: "https://jyoshnainvisiblegrills.com/jyoshna-invisible-grills-logo.webp",
-        },
-      },
-      mainEntityOfPage: {
-        "@type": "WebPage",
-        "@id": `https://jyoshnainvisiblegrills.com${b.slug}`,
-      },
-    })),
-
-    // ✅ Breadcrumb
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Home",
-          item: "https://jyoshnainvisiblegrills.com",
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Blog",
-          item: "https://jyoshnainvisiblegrills.com/blog",
-        },
-      ],
-    },
+    itemListSchema({
+      name: "Safety guide topics",
+      path: "/blog",
+      items: services.map((service) => ({
+        name: `${service.title}: What to Check Before Installation`,
+        url: `/services/${service.slug}`,
+        description: service.summary,
+        image: service.image,
+      })),
+    }),
+    breadcrumbSchema([
+      { name: "Home", url: "/" },
+      { name: "Safety Guides", url: "/blog" },
+    ]),
   ];
 
   return (
     <>
-      <Script
-        id="blog-schema"
+      <script
         type="application/ld+json"
-        strategy="afterInteractive"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
       {children}

@@ -1,169 +1,114 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
+import Footer from "@/app/components/Footer";
+import Navbar from "@/app/components/Navbar";
+import { services, siteConfig } from "@/app/data/site";
 
+const guides = services.map((service) => ({
+  href: `/services/${service.slug}`,
+  title: `${service.title}: What to Check Before Installation`,
+  category: service.shortTitle,
+  image: service.image,
+  description: service.summary,
+}));
 
-/* BLOG DATA */
-const blogs = [
-  {
-    slug: "/services/invisible-grills",
-    title: "Complete Guide to Invisible Grills for Modern Homes",
-    category: "Grills",
-    img: "/cards/invisble-grills-installation-near-me.webp",
-    desc: "Learn how invisible grills improve safety while keeping your home stylish and open.",
-  },
-  {
-    slug: "/services/balcony-safety-nets",
-    title: "Why Balcony Safety Nets Are Essential for Apartments",
-    category: "Safety Nets",
-    img: "/cards/balcony-safety-nets-near-me.webp",
-    desc: "Protect your family and pets with durable balcony safety net solutions.",
-  },
-  {
-    slug: "/services/anti-bird-nets",
-    title: "Best Anti Bird Net Solutions for Homes",
-    category: "Bird Nets",
-    img: "/cards/anti-bird-net.webp",
-    desc: "Stop pigeons and birds from damaging your space with effective net solutions.",
-  },
-];
-
-const categories = ["All", "Grills", "Safety Nets", "Bird Nets"];
-
-export default function Blog() {
-  const [filter, setFilter] = useState("All");
-
-  const filtered =
-    filter === "All"
-      ? blogs
-      : blogs.filter((b) => b.category === filter);
-
-  const featured = blogs[0];
+export default function BlogPage() {
+  const featured = guides[0];
 
   return (
-    <>
+    <div className="min-h-screen bg-[#f6f7f2] text-[#20221c]">
       <Navbar />
 
-      <main className="bg-black text-white -mt-20">
-
-        {/* HERO */}
-        <section className="py-28 text-center">
-          <p className="text-yellow-400 tracking-[4px] text-sm">OUR BLOG</p>
-
-          <h1 className="text-5xl font-bold mt-4">
-            Safety Guides & Insights
-          </h1>
-
-          <p className="text-white/60 mt-4 max-w-xl mx-auto">
-            Expert tips, installation guides, and safety solutions
-            for modern homes and apartments.
-          </p>
+      <main>
+        <section className="bg-white px-6 py-14 md:py-20">
+          <div className="mx-auto max-w-7xl">
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#6d8c35]">
+              Safety guides
+            </p>
+            <h1 className="mt-4 max-w-4xl text-4xl font-bold leading-tight text-[#20221c] md:text-6xl">
+              Practical notes before booking installation
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg leading-8 text-[#606451]">
+              Short guides for choosing nets, grills, sports enclosures, and
+              bird spike placements for homes and apartments.
+            </p>
+          </div>
         </section>
 
-        {/* FEATURED BLOG */}
-        <section className="px-6 mb-20">
-          <Link href={`${featured.slug}`}>
-            <div className="grid md:grid-cols-2 gap-10 items-center bg-white/5 border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition">
-
-              {/* IMAGE */}
-              <div className="relative h-[300px] rounded-xl overflow-hidden">
-                <Image
-                  src={featured.img}
-                  alt={featured.title}
-                  fill
-                  className="object-cover"
-                />
-              </div>
-
-              {/* CONTENT */}
-              <div>
-                <p className="text-yellow-400 text-sm mb-2">
-                  Featured Article
-                </p>
-
-                <h2 className="text-3xl font-bold mb-3">
-                  {featured.title}
-                </h2>
-
-                <p className="text-white/60 mb-4">
-                  {featured.desc}
-                </p>
-
-                <span className="text-sm text-yellow-400">
-                  Read More →
-                </span>
-              </div>
-
+        <section className="px-6 py-12">
+          <Link
+            href={featured.href}
+            className="mx-auto grid max-w-7xl overflow-hidden rounded-lg border border-[#dfe5d2] bg-white shadow-sm transition hover:shadow-xl md:grid-cols-2"
+          >
+            <div className="relative min-h-[320px]">
+              <Image
+                src={featured.image}
+                alt={featured.title}
+                fill
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="flex flex-col justify-center p-8">
+              <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c73549]">
+                Featured
+              </p>
+              <h2 className="mt-4 text-3xl font-bold text-[#20221c]">
+                {featured.title}
+              </h2>
+              <p className="mt-4 text-sm leading-6 text-[#606451]">
+                {featured.description}
+              </p>
+              <span className="mt-6 text-sm font-semibold text-[#6d8c35]">
+                Read guide
+              </span>
             </div>
           </Link>
         </section>
 
-        {/* FILTER */}
-        <div className="flex justify-center gap-4 mb-12 flex-wrap">
-          {categories.map((c) => (
-            <button
-              key={c}
-              onClick={() => setFilter(c)}
-              className={`px-5 py-2 rounded-full border ${
-                filter === c
-                  ? "bg-yellow-400 text-black"
-                  : "border-white/20 text-white/60"
-              }`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-
-        {/* BLOG LIST */}
-        <section className="px-6 pb-24">
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {filtered.map((b, i) => (
-              <Link key={i} href={`${b.slug}`}>
-
-                <div className="group">
-
-                  {/* IMAGE */}
-                  <div className="relative h-[220px] rounded-xl overflow-hidden">
-                    <Image
-                      src={b.img}
-                      alt={b.title}
-                      fill
-                      className="object-cover group-hover:scale-105 transition"
-                    />
-                  </div>
-
-                  {/* CONTENT */}
-                  <div className="mt-4">
-                    <p className="text-yellow-400 text-sm">
-                      {b.category}
-                    </p>
-
-                    <h3 className="font-semibold mt-1 leading-snug group-hover:text-yellow-400 transition">
-                      {b.title}
-                    </h3>
-
-                    <p className="text-white/60 text-sm mt-2">
-                      {b.desc}
-                    </p>
-                  </div>
-
+        <section className="px-6 pb-20">
+          <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {guides.map((guide) => (
+              <Link
+                key={guide.href}
+                href={guide.href}
+                className="overflow-hidden rounded-lg border border-[#dfe5d2] bg-white transition hover:-translate-y-1 hover:shadow-xl"
+              >
+                <div className="relative aspect-[4/3]">
+                  <Image
+                    src={guide.image}
+                    alt={guide.title}
+                    fill
+                    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                    className="object-cover"
+                  />
                 </div>
-
+                <div className="p-5">
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8c35]">
+                    {guide.category}
+                  </p>
+                  <h3 className="mt-3 text-lg font-bold text-[#20221c]">
+                    {guide.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-[#606451]">
+                    {guide.description}
+                  </p>
+                </div>
               </Link>
             ))}
           </div>
-
         </section>
 
+        <section className="bg-[#20221c] px-6 py-14 text-center text-white">
+          <h2 className="text-3xl font-bold">{siteConfig.appName}</h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-white/70">
+            Choose a service guide, then select a location for local quote
+            details.
+          </p>
+        </section>
       </main>
 
       <Footer />
-    </>
+    </div>
   );
 }

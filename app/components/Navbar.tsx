@@ -1,310 +1,196 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef, memo } from "react";
-import Link from "next/link";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Search, Moon, Sun, Mic } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import Image from "next/image";
-
-import { services } from "./constants/services";
-import { locations } from "./constants/locations";
+import { Menu, Moon, Search, Sun } from "lucide-react";
+import { homeServicePages } from "@/app/data/home-service-pages";
+import { publishedAreaLinks } from "@/app/data/published-pages";
+import {
+  locations,
+  services,
+  siteConfig,
+  whatsappLink,
+} from "@/app/data/site";
 
 const MenuClient = dynamic(() => import("./Menu.client"), { ssr: false });
-const DropdownClient = dynamic(() => import("./Dropdown.client"), { ssr: false });
+const DropdownClient = dynamic(() => import("./Dropdown.client"), {
+  ssr: false,
+});
 
 type SearchItem = {
   label: string;
   url: string;
 };
 
-const slugToTitle = (slug: string) => {
-  if (!slug) return "";
-  return slug
-    .toLowerCase()
-    .split("-")
-    .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ""))
-    .join(" ");
-};
-
-const toSlug = (value: string) =>
-  value.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
-
-const Navbar = () => {
+function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-
   const inputRef = useRef<HTMLInputElement>(null);
-  const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [focus, setFocus] = useState(false);
-  const [selected, setSelected] = useState(0);
-  const [scrolled, setScrolled] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [dark, setDark] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
 
-  /* ---------------- Scroll ---------------- */
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-      const height =
-        document.documentElement.scrollHeight -
-        document.documentElement.clientHeight;
-
-      if (height > 0) {
-        setProgress((window.scrollY / height) * 100);
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  /* ---------------- Prefetch ---------------- */
   useEffect(() => {
-    router.prefetch("/projects");
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "dark") {
+      document.documentElement.classList.add("dark");
+      const id = window.requestAnimationFrame(() => setDark(true));
+      return () => window.cancelAnimationFrame(id);
+    }
+  }, []);
+
+  useEffect(() => {
     router.prefetch("/about");
+    router.prefetch("/projects");
+    router.prefetch("/blog");
     router.prefetch("/contact");
   }, [router]);
 
-  /* ---------------- CMD + K ---------------- */
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
-        e.preventDefault();
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
         inputRef.current?.focus();
       }
     };
-
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  /* ---------------- Dark Mode ---------------- */
-  useEffect(() => {
-    const saved = localStorage.getItem("theme");
-    if (saved === "dark") {
-      setDark(true);
-      document.documentElement.classList.add("dark");
-    }
+  const searchIndex = useMemo<SearchItem[]>(() => {
+    return [
+      ...services.flatMap((service) => [
+        {
+          label: service.title,
+          url: `/services/${service.slug}`,
+        },
+        ...publishedAreaLinks.flatMap((item) => {
+          if (item.serviceSlug !== service.slug) return [];
+
+          const location = locations.find(
+            (candidate) => candidate.slug === item.locationSlug
+          );
+
+          if (!location) return [];
+
+          return {
+            label: `${service.title} - ${location.name} ${location.pincode}`,
+            url: `/services/${service.slug}/${location.slug}`,
+          };
+        }),
+      ]),
+      ...homeServicePages.map((service) => ({
+        label: service.shortTitle,
+        url: `/services/${service.slug}`,
+      })),
+    ];
   }, []);
+
+  const suggestions = useMemo(() => {
+    const value = query.trim().toLowerCase();
+    if (!value) return [];
+
+    return searchIndex
+      .filter((item) => item.label.toLowerCase().includes(value))
+      .slice(0, 8);
+  }, [query, searchIndex]);
 
   const toggleDark = () => {
     const next = !dark;
     setDark(next);
-
-    if (next) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem("theme", next ? "dark" : "light");
   };
 
-  /* ---------------- Debounce ---------------- */
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedQuery(query);
-    }, 150);
-
-    return () => clearTimeout(timer);
-  }, [query]);
-
-  /* ---------------- Search Index ---------------- */
-  const searchIndex: SearchItem[] = useMemo(() => {
-    const index: SearchItem[] = [];
-
-    services.forEach((serviceRaw) => {
-      const service = toSlug(serviceRaw);
-
-      index.push({
-        label: slugToTitle(service),
-        url: `/services/${service}`,
-      });
-
-      locations.forEach((locRaw) => {
-        const location = toSlug(locRaw);
-
-        index.push({
-          label: `${slugToTitle(service)} in ${slugToTitle(location)}`,
-          url: `/services/${service}/${location}`,
-        });
-      });
-    });
-
-    return index;
-  }, []);
-
-  /* ---------------- Suggestions ---------------- */
-  const suggestions = useMemo(() => {
-    if (!debouncedQuery) return [];
-
-    const q = debouncedQuery.toLowerCase();
-
-    return searchIndex
-      .map((item) => {
-        const label = item.label.toLowerCase();
-        let score = 0;
-
-        if (label.startsWith(q)) score += 3;
-        if (label.includes(q)) score += 1;
-
-        return { ...item, score };
-      })
-      .filter((i) => i.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 8);
-  }, [debouncedQuery, searchIndex]);
-
-  /* Reset selected if suggestions change */
-  useEffect(() => {
-    setSelected(0);
-  }, [debouncedQuery]);
-
-  /* ---------------- Keyboard Nav ---------------- */
-  useEffect(() => {
-    if (!focus) return;
-
-    const handler = (e: KeyboardEvent) => {
-      if (!suggestions.length) return;
-
-      if (e.key === "ArrowDown") {
-        setSelected((p) => (p + 1) % suggestions.length);
-      }
-
-      if (e.key === "ArrowUp") {
-        setSelected((p) =>
-          p === 0 ? suggestions.length - 1 : p - 1
-        );
-      }
-
-      if (e.key === "Enter") {
-        router.push(suggestions[selected].url);
-        setFocus(false);
-      }
-    };
-
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [focus, selected, suggestions, router]);
-
-  /* ---------------- Focus Handling ---------------- */
-  const handleFocus = () => {
-    if (blurTimeoutRef.current) {
-      clearTimeout(blurTimeoutRef.current);
-    }
-    setFocus(true);
-  };
-
-  const handleBlur = () => {
-    blurTimeoutRef.current = setTimeout(() => {
-      setFocus(false);
-    }, 150);
-  };
-
-  /* ---------------- Nav Links ---------------- */
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Projects", href: "/projects" },
+    { name: "About", href: "/about" },
     { name: "Blog", href: "/blog" },
     { name: "Contact", href: "/contact" },
   ];
+  const normalizedPathname =
+    pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
+  const isStandaloneServicePage = homeServicePages.some(
+    (service) => normalizedPathname === `/services/${service.slug}`
+  );
 
   return (
     <>
-      <div
-        className="fixed top-0 left-0 h-[2px] bg-yellow-400 z-[999]"
-        style={{ width: `${progress}%` }}
-      />
-
-      <div className="fixed top-4 left-0 w-full z-[666] flex justify-center">
+      <div className="fixed left-0 top-0 z-[80] flex w-full justify-center px-4 pt-4">
         <header
-          className={`w-[95%] lg:w-[1200px] rounded-2xl border border-white/10 transition-all ${
+          className={`w-full max-w-7xl rounded-xl border transition ${
             scrolled
-              ? "bg-gray-900/85 backdrop-blur-xl shadow-lg"
-              : "bg-gray-900/50 backdrop-blur-lg"
+              ? "border-[#546a2f]/15 bg-white/95 shadow-xl shadow-[#546a2f]/10 backdrop-blur"
+              : "border-white/20 bg-white/80 backdrop-blur"
           }`}
         >
-          <div className="flex items-center justify-between px-6 py-4">
-            {/* LOGO */}
+          <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
             <Link href="/" className="flex items-center gap-3">
-              <Image
-                src="/jyoshna-invisible-grills-logo.webp"
-                alt="Jyoshna Invisible Grills Logo"
-                width={50}
-                height={50}
-                className="object-contain rounded-full border-2 border-yellow-400 shadow-lg bg-white"
-              />
-              <div>
-                <p className="text-white font-semibold">Jyoshna</p>
-                <p className="text-xs text-gray-400">
-                  Invisible Grills
-                </p>
-              </div>
+              <span className="grid h-11 w-11 place-items-center rounded-lg bg-[#546a2f] text-sm font-bold text-white ring-2 ring-[#c73549]/40">
+                {siteConfig.shortName}
+              </span>
+              <span>
+                <span className="block text-sm font-bold text-[#546a2f] md:text-base">
+                  {siteConfig.appName}
+                </span>
+                <span className="block text-xs text-[#606451]">
+                  Nets, grills and spikes
+                </span>
+              </span>
             </Link>
 
-            {/* NAV */}
-            <nav className="hidden lg:flex items-center gap-6">
-              {navLinks.map((item) => {
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`text-sm font-medium transition ${
-                      active
-                        ? "text-yellow-400"
-                        : "text-gray-200 hover:text-yellow-400"
-                    }`}
-                  >
-                    {item.name}
-                  </Link>
-                );
-              })}
+            <nav className="hidden items-center gap-5 lg:flex">
+              {navLinks.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`text-sm font-medium transition ${
+                    pathname === item.href
+                      ? "text-[#c73549]"
+                      : "text-[#343827] hover:text-[#c73549]"
+                  }`}
+                >
+                  {item.name}
+                </Link>
+              ))}
               <DropdownClient />
             </nav>
 
-            {/* RIGHT */}
-            <div className="flex items-center gap-4">
-              {/* SEARCH */}
-              <div className="hidden lg:block relative">
+            <div className="hidden items-center gap-3 lg:flex">
+              <div className="relative">
                 <Search
                   size={16}
-                  className="absolute left-3 top-2.5 text-gray-400"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6a7d79]"
                 />
-
                 <input
                   ref={inputRef}
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  onFocus={handleFocus}
-                  onBlur={handleBlur}
-                  placeholder="Search services..."
-                  className="bg-gray-800 border border-white/10 rounded-lg text-sm text-white pl-9 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-400 w-[220px]"
+                  onBlur={() => setTimeout(() => setFocused(false), 120)}
+                  onChange={(event) => setQuery(event.target.value)}
+                  onFocus={() => setFocused(true)}
+                  placeholder="Search area or service"
+                  className="h-10 w-64 rounded-lg border border-[#dfe5d2] bg-white pl-9 pr-3 text-sm outline-none transition focus:border-[#6d8c35] focus:ring-2 focus:ring-[#6d8c35]/20"
                 />
-
-                <button
-                  aria-label="Voice Search"
-                  className="absolute right-3 top-2.5 text-gray-400 hover:text-yellow-400"
-                >
-                  <Mic size={14} />
-                </button>
-
-                {focus && suggestions.length > 0 && (
-                  <div className="absolute top-10 w-full bg-gray-900 border border-white/10 rounded-xl shadow-lg overflow-hidden">
-                    {suggestions.map((item, i) => (
+                {focused && suggestions.length > 0 && (
+                  <div className="absolute right-0 top-12 z-[90] max-h-80 w-80 overflow-y-auto rounded-xl border border-[#dfe5d2] bg-white p-2 shadow-2xl">
+                    {suggestions.map((item) => (
                       <Link
                         key={item.url}
                         href={item.url}
-                        className={`block px-4 py-2 text-sm transition ${
-                          i === selected
-                            ? "bg-yellow-400 text-gray-900"
-                            : "text-gray-300 hover:bg-gray-800"
-                        }`}
+                        className="block rounded-lg px-3 py-2 text-sm text-[#343827] hover:bg-[#eef2df]"
                       >
                         {item.label}
                       </Link>
@@ -313,41 +199,50 @@ const Navbar = () => {
                 )}
               </div>
 
-              {/* DARK MODE */}
               <button
                 onClick={toggleDark}
-                className="hidden sm:block text-gray-400 hover:text-yellow-400"
+                aria-label="Toggle color mode"
+                className="grid h-10 w-10 place-items-center rounded-lg border border-[#dfe5d2] text-[#546a2f] transition hover:border-[#c73549] hover:text-[#c73549]"
               >
                 {dark ? <Sun size={18} /> : <Moon size={18} />}
               </button>
 
-              {/* CTA */}
-              <Link
-                href="/contact"
-                className="hidden sm:block bg-yellow-400 hover:bg-yellow-500 text-black text-sm font-semibold px-5 py-2 rounded-md"
-              >
-                Enquiry
-              </Link>
-
-              {/* MOBILE */}
-              <button
-                onClick={() => setOpen((p) => !p)}
-                className="lg:hidden text-white"
-              >
-                ☰
-              </button>
+              {isStandaloneServicePage ? (
+                <Link
+                  href="/contact"
+                  className="rounded-lg bg-[#c73549] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-[#c73549]/20 transition hover:bg-[#9f2537]"
+                >
+                  Contact
+                </Link>
+              ) : (
+                <a
+                  href={whatsappLink(
+                    `Hi, I need a quote from ${siteConfig.appName}.`
+                  )}
+                  className="rounded-lg bg-[#c73549] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-[#c73549]/20 transition hover:bg-[#9f2537]"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Enquiry
+                </a>
+              )}
             </div>
+
+            <button
+              onClick={() => setOpen(true)}
+              aria-label="Open menu"
+              className="grid h-10 w-10 place-items-center rounded-lg border border-[#dfe5d2] text-[#546a2f] lg:hidden"
+            >
+              <Menu size={20} />
+            </button>
           </div>
         </header>
       </div>
 
-      <div className="pt-24" />
-
-      <div className="lg:hidden">
-        <MenuClient open={open} onClose={() => setOpen(false)} />
-      </div>
+      <div className="h-24" />
+      <MenuClient open={open} onClose={() => setOpen(false)} />
     </>
   );
-};
+}
 
 export default memo(Navbar);

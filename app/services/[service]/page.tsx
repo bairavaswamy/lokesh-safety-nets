@@ -1,39 +1,40 @@
-import { notFound } from "next/navigation";
 import Image from "next/image";
-import { services } from "@/app/components/constants/services";
-import { images } from "./[location]/images";
-import { seededIndex } from "./[location]/seed";
 import Link from "next/link";
-import { Metadata } from "next";
-
-import {
-  heroVariants,
-  descriptionVariants,
-  aboutVariants,
-  pricingVariants,
-  ctaVariants,
-  faqSets,
-} from "./content";
-
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import Footer from "@/app/components/Footer";
 import Navbar from "@/app/components/Navbar";
-
-// ✅ FIXED LOCATION
-const LOCATION = "Visakhapatnam";
-
-export const servicesData: Record<string, string> = {
-  "invisible-grills": "Invisible Grills",
-  "balcony-safety-nets": "Balcony Safety Nets",
-  "pigeon-safety-nets": "Pigeon Safety Nets",
-  "anti-bird-nets": "Anti Bird Nets",
-  "duct-area-safety-nets": "Duct Area Safety Nets",
-  "safety-net-installation": "Safety Net Installation",
-  "windows-safety-nets": "Windows Safety Nets",
-  "balcon-safety-nets": "Balcony Safety Nets",
-  "monkey-safety-nets": "Monkey Safety Nets",
-  "sports-nets": "Sports Nets",
-  "children-safety-nets": "Children Safety Nets",
-};
+import {
+  getHomeServicePageContent,
+  homeServicePages,
+  type HomeServicePageContent,
+} from "@/app/data/home-service-pages";
+import {
+  getAreaPageContent,
+  getServicePageContent,
+} from "@/app/data/service-content";
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  faqSchema,
+  getLocation,
+  getService,
+  itemListSchema,
+  localBusinessSchema,
+  organizationSchema,
+  serviceSchema,
+  services,
+  siteConfig,
+  webPageSchema,
+  whatsappLink,
+} from "@/app/data/site";
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  MapPin,
+  MessageCircle,
+  Phone,
+} from "lucide-react";
 
 type Props = {
   params: Promise<{
@@ -41,621 +42,446 @@ type Props = {
   }>;
 };
 
-const slugToTitle = (slug: string) =>
-  slug
-    .split("-")
-    .map((word) => word[0].toUpperCase() + word.slice(1))
-    .join(" ");
-
 export const dynamicParams = false;
 
-const toSlug = (value: string) =>
-  value
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^a-z0-9-]/g, "");
-
-const PHONE_NUMBER = "+918106420981";
-const WHATSAPP_NUMBER = "919392372421"; // without +
-
 export async function generateStaticParams() {
-  return services.map((service) => ({
-    service: toSlug(service),
-  }));
-}
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { service } = await params;
-
-  const serviceTitle =
-    servicesData[service] || slugToTitle(service);
-
-  const location = "Visakhapatnam";
-
-  const title = `${serviceTitle} in ${location} | Jyoshna Safety Nets`;
-  const description = `Looking for ${serviceTitle.toLowerCase()} in ${location}? We provide professional installation with affordable pricing, durable materials, and fast service across ${location}. Call now for free inspection.`;
-
-  const keywords = [
-    `${serviceTitle} in ${location}`,
-    `${serviceTitle} price ${location}`,
-    `${serviceTitle} near me`,
-    "safety nets Visakhapatnam",
-    "balcony safety nets Vizag",
-    "pigeon nets Vizag",
-    "invisible grills Vizag",
+  return [
+    ...services.map((service) => ({
+      service: service.slug,
+    })),
+    ...homeServicePages.map((service) => ({
+      service: service.slug,
+    })),
   ];
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { service: serviceSlug } = await params;
+  const standaloneContent = getHomeServicePageContent(serviceSlug);
+
+  if (standaloneContent) {
+    const url = `/services/${standaloneContent.slug}`;
+
+    return {
+      title: standaloneContent.title,
+      description: standaloneContent.description,
+      keywords: [
+        standaloneContent.shortTitle,
+        standaloneContent.title,
+        "safety net fitting",
+        "net installation",
+        "protective netting",
+      ],
+      alternates: {
+        canonical: absoluteUrl(url),
+      },
+      openGraph: {
+        title: standaloneContent.title,
+        description: standaloneContent.description,
+        url: absoluteUrl(url),
+        siteName: siteConfig.appName,
+        images: [
+          {
+            url: absoluteUrl(standaloneContent.image),
+            width: 1200,
+            height: 900,
+            alt: standaloneContent.heroAlt,
+          },
+        ],
+        type: "website",
+        locale: "en_IN",
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: standaloneContent.title,
+        description: standaloneContent.description,
+        images: [absoluteUrl(standaloneContent.image)],
+      },
+    };
+  }
+
+  const service = getService(serviceSlug);
+  const content = getServicePageContent(serviceSlug);
+
+  if (!service || !content) {
+    return {
+      title: "Service Not Found",
+    };
+  }
+
+  const description = content.intro.join(" ");
+  const url = `/services/${service.slug}`;
 
   return {
-    title,
+    title: content.title,
     description,
-    keywords,
-
+    alternates: {
+      canonical: absoluteUrl(url),
+    },
     openGraph: {
-      title,
+      title: content.title,
       description,
-      url: `https://jyoshnainvisiblegrills.com/services/${service}`,
-      siteName: "Jyoshna Safety Nets",
+      url: absoluteUrl(url),
+      siteName: siteConfig.appName,
       images: [
         {
-          url: "https://jyoshnainvisiblegrills.com/jyoshna-invisible-grills-logo.webp",
+          url: absoluteUrl(service.image),
           width: 1200,
-          height: 630,
-          alt: `${serviceTitle} in ${location}`,
+          height: 900,
+          alt: content.imageAlt,
         },
       ],
-      locale: "en_IN",
       type: "website",
+      locale: "en_IN",
     },
-
     twitter: {
       card: "summary_large_image",
-      title,
+      title: content.title,
       description,
-      images: ["https://jyoshnainvisiblegrills.com/jyoshna-invisible-grills-logo.webp"],
-    },
-
-    alternates: {
-      canonical: `https://jyoshnainvisiblegrills.com/services/${service}`,
+      images: [absoluteUrl(service.image)],
     },
   };
 }
 
-export default async function Page({ params }: Props) {
-  const { service } = await params;
-  const location = LOCATION;
+export default async function ServicePage({ params }: Props) {
+  const { service: serviceSlug } = await params;
+  const standaloneContent = getHomeServicePageContent(serviceSlug);
 
-  const serviceTitle = servicesData[service] || slugToTitle(service);
+  if (standaloneContent) {
+    return <StandaloneServicePage content={standaloneContent} />;
+  }
 
-  if (!services.includes(service)) {
+  const service = getService(serviceSlug);
+  const content = getServicePageContent(serviceSlug);
+
+  if (!service || !content) {
     notFound();
   }
 
-  const hero =
-    heroVariants[seededIndex(service + location, heroVariants.length)];
+  const featuredAreas = content.featuredAreaSlugs
+    .map((locationSlug) => {
+      const page = getAreaPageContent(service.slug, locationSlug);
+      const location = getLocation(locationSlug);
 
-  const description =
-    descriptionVariants[
-      seededIndex(location, descriptionVariants.length)
-    ];
+      if (!page || !location) {
+        return null;
+      }
 
-  const about =
-    aboutVariants[seededIndex(service, aboutVariants.length)];
+      return { page, location };
+    })
+    .filter(
+      (
+        item
+      ): item is {
+        page: NonNullable<ReturnType<typeof getAreaPageContent>>;
+        location: NonNullable<ReturnType<typeof getLocation>>;
+      } => Boolean(item)
+    );
 
-  const pricing =
-    pricingVariants[
-      seededIndex(service + "price", pricingVariants.length)
-    ];
+  const relatedServices = content.relatedServiceSlugs
+    .map((slug) => getService(slug))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
-  const cta =
-    ctaVariants[
-      seededIndex(location + "cta", ctaVariants.length)
-    ];
-
-  const faqs =
-    faqSets[
-      seededIndex(service + location, faqSets.length)
-    ];
-
-  const serviceImages = images[service] || [];
-  const heroImage =
-    serviceImages[
-      seededIndex(service + location + "img", serviceImages.length)
-    ];
-
-  // ✅ STATIC AREAS (for SEO internal linking)
-  const nearby = [
-    "MVP Colony",
-    "Gajuwaka",
-    "Madhurawada",
-    "Dwaraka Nagar",
-    "Seethammadhara",
-    "Rushikonda",
+  const schema = [
+    organizationSchema(),
+    localBusinessSchema(),
+    webPageSchema({
+      path: `/services/${service.slug}`,
+      name: content.title,
+      description: content.intro.join(" "),
+      image: service.image,
+    }),
+    serviceSchema(service),
+    faqSchema(content.faqs),
+    itemListSchema({
+      name: `${service.title} useful area links`,
+      path: `/services/${service.slug}`,
+      items: featuredAreas.map(({ page, location }) => ({
+        name: `${service.title} in ${location.name}`,
+        url: `/services/${page.serviceSlug}/${page.locationSlug}`,
+        description: page.description,
+        image: service.image,
+      })),
+    }),
+    breadcrumbSchema([
+      { name: "Home", url: "/" },
+      { name: service.title, url: `/services/${service.slug}` },
+    ]),
   ];
 
-
-
-
   return (
-    <>
-      <main className="bg-neutral-950 text-white">
-        <Navbar />
-        <script
-  type="application/ld+json"
-  dangerouslySetInnerHTML={{
-    __html: JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "LocalBusiness",
-      name: "Jyoshna Safety Nets",
-      image: "https://jyoshnainvisiblegrills.com/jyoshna-invisible-grills-logo.webp",
-      "@id": "https://jyoshnainvisiblegrills.com",
-      url: "https://jyoshnainvisiblegrills.com",
-      telephone: "+919876543210",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Visakhapatnam",
-        addressRegion: "Andhra Pradesh",
-        addressCountry: "IN",
-      },
-      geo: {
-        "@type": "GeoCoordinates",
-        latitude: 17.6868,
-        longitude: 83.2185,
-      },
-      areaServed: {
-        "@type": "City",
-        name: "Visakhapatnam",
-      },
-      serviceArea: {
-        "@type": "Place",
-        name: "Visakhapatnam",
-      },
-      description: `${serviceTitle} services in Visakhapatnam with expert installation and affordable pricing.`,
-      priceRange: "20-500",
-    }),
-  }}
-/>
-        <script
-  type="application/ld+json"
-  dangerouslySetInnerHTML={{
-    __html: JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "Service",
-      serviceType: serviceTitle,
-      provider: {
-        "@type": "LocalBusiness",
-        name: "Jyoshna Safety Nets",
-      },
-      areaServed: {
-        "@type": "City",
-        name: "Visakhapatnam",
-      },
-      description: `Professional ${serviceTitle.toLowerCase()} installation in Visakhapatnam with affordable pricing and expert service.`,
-    }),
-  }}
-/>
+    <div className="min-h-screen bg-[#f6f7f2] text-[#20221c]">
+      <Navbar />
 
-        {/* HERO */}
-        <section className="relative py-24 border-b border-white/10 bg-neutral-950 overflow-hidden">
-          <div className="absolute -top-32 -left-32 w-[400px] h-[400px] bg-orange-500/20 blur-[160px]" />
-          <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-indigo-500/20 blur-[180px]" />
+      <main>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
 
-          <div className="relative max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+        <section className="bg-white px-6 py-14 md:py-20">
+          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
             <div>
-              <span className="inline-block text-xs bg-orange-500/10 text-orange-400 px-3 py-1 rounded-full mb-4">
-                Trusted Service in {location}
-              </span>
-
-              <h1 className="text-4xl md:text-5xl font-bold leading-tight">
-                {hero({ service: serviceTitle, location })}
-              </h1>
-
-              <p className="mt-6 text-neutral-400 text-lg max-w-lg">
-                {description({ service: serviceTitle, location })}
+              <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#6d8c35]">
+                {content.eyebrow}
               </p>
-
-              <div className="flex flex-wrap gap-4 mt-6 text-sm text-neutral-300">
-                <span>✔ Free Inspection</span>
-                <span>✔ Affordable Pricing</span>
-                <span>✔ Expert Installation</span>
+              <h1 className="mt-4 max-w-3xl text-4xl font-black leading-tight text-[#20221c] md:text-6xl">
+                {content.title}
+              </h1>
+              <div className="mt-5 max-w-2xl space-y-4 text-base leading-7 text-[#606451] md:text-lg md:leading-8">
+                {content.intro.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
               </div>
 
-              <div className="flex flex-wrap gap-4 mt-8">
-                <a
-                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                  `Hi, I need a free inspection for ${serviceTitle} in ${location}.`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-orange-500 hover:bg-orange-600 px-8 py-3 rounded-lg font-medium shadow-lg shadow-orange-500/30 transition inline-block"
-              >
-                Get Free Inspection
-              </a>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {["Photos first", "Measured on site", "Clean finish"].map(
+                  (item) => (
+                    <span
+                      key={item}
+                      className="rounded-full border border-[#d6ddc3] bg-[#f6f7f2] px-3 py-1 text-xs font-black text-[#546a2f]"
+                    >
+                      {item}
+                    </span>
+                  )
+                )}
+              </div>
 
+              <div className="mt-6 grid gap-2 sm:grid-cols-2">
+                {service.highlights.map((item) => (
+                  <div
+                    key={item}
+                    className="flex items-start gap-2 text-sm leading-6 text-[#343827]"
+                  >
+                    <CheckCircle2
+                      className="mt-0.5 shrink-0 text-[#6d8c35]"
+                      size={18}
+                    />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-8 flex flex-wrap gap-3">
                 <a
-                  href="tel:+918106420981"
-                  className="px-8 py-3 rounded-lg border border-white/10 hover:bg-white/10 transition"
+                  href={whatsappLink(
+                    `Hi, I need details for ${service.title}.`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-md bg-[#c73549] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#9f2537]"
                 >
-                  Call Now
+                  <MessageCircle size={18} />
+                  Ask for a Visit
+                </a>
+                <a
+                  href={siteConfig.phoneHref}
+                  className="inline-flex items-center gap-2 rounded-md border border-[#d6ddc3] px-5 py-3 text-sm font-bold text-[#546a2f] transition hover:border-[#6d8c35]"
+                >
+                  <Phone size={18} />
+                  Call {siteConfig.phone}
                 </a>
               </div>
+            </div>
 
-              <p className="text-xs text-neutral-500 mt-6">
-                ⭐ Rated by customers across {location}
+            <figure>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-[#dfe5d2] bg-[#eef2df]">
+                <Image
+                  src={service.image}
+                  alt={content.imageAlt}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="mt-3 border-l-4 border-[#c73549] pl-4 text-sm leading-6 text-[#606451]">
+                {content.imageCaption}
+              </figcaption>
+              <div className="mt-4 rounded-lg border border-[#dfe5d2] bg-[#f6f7f2] p-5">
+                <p className="text-sm font-black text-[#20221c]">
+                  Faster quote
+                </p>
+                <p className="mt-2 text-sm leading-6 text-[#606451]">
+                  Send one wide photo, one close photo of the fixing side, and
+                  your pincode or nearby landmark.
+                </p>
+              </div>
+            </figure>
+          </div>
+        </section>
+
+        <section className="bg-[#eef2df] px-6 py-14 md:py-20">
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-3xl">
+              <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#6d8c35]">
+                Site Check
+              </p>
+              <h2 className="mt-3 text-3xl font-black text-[#20221c]">
+                What we look at before fitting
+              </h2>
+              <p className="mt-4 text-sm leading-6 text-[#606451]">
+                The right fitting depends on the opening, the surface, the
+                access, and how the space is used after the work is done.
               </p>
             </div>
 
-            <div className="relative w-full h-[420px]">
-              <Image
-                src={heroImage}
-                alt={`${serviceTitle} installation in ${location}`}
-                fill
-                priority
-                className="object-cover rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]"
-              />
-
-              <div className="absolute bottom-4 left-4 bg-black/70 backdrop-blur-md px-4 py-2 rounded-lg text-sm border border-white/10">
-                ✔ 500+ Installations
-              </div>
+            <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {content.process.map((step, index) => (
+                <article
+                  key={step.title}
+                  className="rounded-lg border border-[#d6ddc3] bg-white p-5"
+                >
+                  <p className="text-sm font-black text-[#c73549]">
+                    {String(index + 1).padStart(2, "0")}
+                  </p>
+                  <h3 className="mt-3 text-xl font-black text-[#20221c]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-6 text-[#606451]">
+                    {step.text}
+                  </p>
+                </article>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* KEEP ALL OTHER SECTIONS SAME */}
-
-        
-              {/* ABOUT */}
-              <section className="py-20 border-y border-white/10 bg-neutral-900">
-                <div className="max-w-6xl mx-auto px-6">
-        
-                  {/* HEADING */}
-                  <div className="text-center mb-12">
-                    <h2 className="
-                      text-3xl md:text-4xl font-bold
-                      bg-gradient-to-r from-orange-400 to-indigo-400 bg-clip-text text-transparent
-                    ">
-                      About Jyoshna {serviceTitle}
-                    </h2>
-        
-                    <p className="text-neutral-400 mt-3 max-w-2xl mx-auto">
-                      Trusted {servicesData[service]} experts serving {location} with high-quality installation and reliable service.
-                    </p>
-                  </div>
-        
-                  {/* CONTENT */}
-                  <div className="grid md:grid-cols-2 gap-10 items-center">
-        
-                    {/* TEXT */}
-                    <div className="text-neutral-400 leading-relaxed space-y-4">
-                      <p>{about()}</p>
-        
-                      <p>
-                        We focus on safety, durability, and modern design to ensure your home remains secure while maintaining a premium look.
-                      </p>
-                    </div>
-        
-                    {/* FEATURES CARD */}
-                    <div className="
-                      p-6
-                      rounded-2xl
-                      border border-white/10
-                      bg-white/5
-                    ">
-                      <h3 className="text-lg font-semibold mb-4 text-white">
-                        Why Customers Trust Us
-                      </h3>
-        
-                      <ul className="space-y-3 text-sm text-neutral-300">
-                        <li>✔ 5+ Years Experience</li>
-                        <li>✔ High-Quality Materials</li>
-                        <li>✔ Skilled Installation Team</li>
-                        <li>✔ Affordable Pricing</li>
-                        <li>✔ Service Across {location}</li>
-                      </ul>
-                    </div>
-        
-                  </div>
-        
-                </div>
-              </section>
-        
-        {/* PRICING */}
-            <section className="py-20 border-t border-white/10 bg-neutral-950">
-              <div className="max-w-6xl mx-auto px-6">
-        
-                {/* HEADING */}
-                <div className="text-center mb-12">
-                  <h2 className="
-                    text-3xl md:text-4xl font-bold
-                    bg-gradient-to-r from-orange-400 to-indigo-400 bg-clip-text text-transparent
-                  ">
-                    {serviceTitle} Price in {location}
-                  </h2>
-        
-                  <p className="text-neutral-400 mt-3 max-w-xl mx-auto">
-                    Transparent and affordable pricing for {serviceTitle.toLowerCase()} installation in {location}.
-                  </p>
-                </div>
-        
-                {/* GRID */}
-                <div className="grid md:grid-cols-2 gap-10 items-center">
-        
-                  {/* LEFT CONTENT */}
-                  <div className="text-neutral-400 leading-relaxed space-y-4">
-                    <p>{pricing({ service: servicesData[service] })}</p>
-        
-                    <p>
-                      Pricing depends on area size, material type, and installation complexity. 
-                      We provide customized quotes to ensure the best value for your needs.
-                    </p>
-        
-                    <ul className="space-y-2 text-sm text-neutral-300">
-                      <li>✔ No hidden charges</li>
-                      <li>✔ Free inspection available</li>
-                      <li>✔ Best price in {location}</li>
-                      <li>✔ Quality guaranteed</li>
-                    </ul>
-                  </div>
-        
-                  {/* PRICE CARD */}
-                  <div className="
-                    p-8
-                    rounded-2xl
-                    border border-white/10
-                    bg-white/5
-                    text-center
-                    hover:bg-white/10
-                    transition
-                  ">
-        
-                    <h3 className="text-lg font-semibold mb-3">
-                      Starting Price
-                    </h3>
-        
-                    <p className="text-4xl font-bold text-orange-400 mb-3">
-                      ₹ Affordable
-                    </p>
-        
-                    <p className="text-neutral-400 text-sm mb-6">
-                      Contact us for exact pricing based on your requirements.
-                    </p>
-        
-                    {/* CTA */}
-                    <a
-                      href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                        `Hi, I need a quote for ${serviceTitle} in ${location}.`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full bg-orange-500 hover:bg-orange-600 py-3 rounded-lg font-medium shadow-lg shadow-orange-500/30 transition inline-block text-center"
-                    >
-                      Get Free Quote
-                    </a>
-        
-                    {/* EXTRA TRUST */}
-                    <p className="text-xs text-neutral-500 mt-4">
-                      ⚡ Quick response • Same day inspection available
-                    </p>
-        
-                  </div>
-        
-                </div>
-        
-              </div>
-            </section>
-        
-              {/* SEO CONTENT BLOCK */}
-                <section className="py-20 border-t border-white/10 bg-neutral-900">
-                  <div className="max-w-5xl mx-auto px-6">
-        
-                    {/* HEADING */}
-                    <div className="text-center mb-10">
-                      <h2 className="
-                        text-3xl md:text-4xl font-bold
-                        bg-gradient-to-r from-orange-400 to-indigo-400 bg-clip-text text-transparent
-                      ">
-                        Best {serviceTitle} in {location}
-                      </h2>
-        
-                      <p className="text-neutral-400 mt-3 max-w-2xl mx-auto">
-                        Trusted experts providing high-quality {serviceTitle.toLowerCase()} services across {location} with safety, durability, and affordability.
-                      </p>
-                    </div>
-        
-                    {/* CONTENT GRID */}
-                    <div className="grid md:grid-cols-2 gap-8">
-        
-                      {/* LEFT CONTENT */}
-                      <div className="space-y-4 text-neutral-400 leading-relaxed">
-                        <p>
-                          Looking for reliable {serviceTitle.toLowerCase()} in {location}? Our team offers professional installation services designed to enhance safety and improve the appearance of your space.
-                        </p>
-        
-                        <p>
-                          We specialize in balcony safety nets, pigeon protection systems, and invisible grills suitable for homes, apartments, and commercial buildings in {location}.
-                        </p>
-        
-                        <p>
-                          With experienced technicians and high-quality materials, we ensure long-lasting performance and complete customer satisfaction.
-                        </p>
-                      </div>
-        
-                      {/* RIGHT FEATURES */}
-                      <div className="
-                        p-6
-                        rounded-2xl
-                        border border-white/10
-                        bg-white/5
-                      ">
-                        <h3 className="font-semibold text-lg mb-4 text-white">
-                          Why Our Service Stands Out
-                        </h3>
-        
-                        <ul className="space-y-3 text-sm text-neutral-300">
-                          <li>✔ Premium Quality Materials</li>
-                          <li>✔ Expert Installation Team</li>
-                          <li>✔ Affordable Pricing</li>
-                          <li>✔ Fast Service Across {location}</li>
-                          <li>✔ Suitable for Homes & Apartments</li>
-                        </ul>
-                      </div>
-        
-                    </div>
-        
-                    {/* CTA */}
-                    <div className="text-center mt-12">
-                      <p className="text-neutral-400 mb-4">
-                        Get the best {serviceTitle.toLowerCase()} service in {location} today.
-                      </p>
-        
-                    <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                    `Hi, I need a quote for ${serviceTitle} in ${location}.`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full bg-orange-500 hover:bg-orange-600 py-3 rounded-lg font-medium shadow-lg shadow-orange-500/30 transition inline-block text-center"
-                >
-                  Get Free Quote
-                </a>
-                    </div>
-        
-                  </div>
-                </section>
-        
-          {/* WHY CHOOSE US */}
-                <section className="py-20 border-t border-white/10 bg-neutral-950">
-                  <div className="max-w-6xl mx-auto px-6">
-        
-                    {/* HEADING */}
-                    <div className="text-center mb-14">
-                      <h2 className="
-                        text-3xl md:text-4xl font-bold
-                        bg-gradient-to-r from-orange-400 to-indigo-400 bg-clip-text text-transparent
-                      ">
-                        Why Choose Our {serviceTitle} in {location}
-                      </h2>
-        
-                      <p className="text-neutral-400 mt-3 max-w-xl mx-auto">
-                        We provide trusted and professional {serviceTitle.toLowerCase()} installation services with a focus on safety, quality, and customer satisfaction.
-                      </p>
-                    </div>
-        
-                    {/* GRID */}
-                    <div className="grid md:grid-cols-3 gap-8">
-        
-                      {[
-                        {
-                          title: "Premium Quality Materials",
-                          desc: `We use durable and high-strength materials for long-lasting ${serviceTitle.toLowerCase()} solutions in ${location}.`,
-                          icon: "🛡️",
-                        },
-                        {
-                          title: "Expert Installation Team",
-                          desc: `Our skilled professionals ensure safe and precise installation tailored to your space.`,
-                          icon: "👷",
-                        },
-                        {
-                          title: "Affordable Pricing",
-                          desc: `Get the best ${serviceTitle.toLowerCase()} services in ${location} at competitive and transparent pricing.`,
-                          icon: "💰",
-                        },
-                        {
-                          title: "Fast Service",
-                          desc: `Quick response and same-day inspection available across ${location}.`,
-                          icon: "⚡",
-                        },
-                        {
-                          title: "Customized Solutions",
-                          desc: `We provide tailored solutions for balconies, windows, and open spaces.`,
-                          icon: "📐",
-                        },
-                        {
-                          title: "Trusted by Customers",
-                          desc: `Hundreds of satisfied customers trust our services for safety and reliability.`,
-                          icon: "⭐",
-                        },
-                      ].map((item, i) => (
-                        <div
-                          key={i}
-                          className="
-                            p-6
-                            rounded-2xl
-                            border border-white/10
-                            bg-white/5
-                            text-left
-                            transition
-                            hover:bg-white/10
-                            hover:-translate-y-1
-                            duration-300
-                          "
-                        >
-        
-                          {/* ICON */}
-                          <div className="text-2xl mb-3">
-                            {item.icon}
-                          </div>
-        
-                          {/* TITLE */}
-                          <h3 className="text-lg font-semibold mb-2">
-                            {item.title}
-                          </h3>
-        
-                          {/* DESCRIPTION */}
-                          <p className="text-neutral-400 text-sm leading-relaxed">
-                            {item.desc}
-                          </p>
-        
-                        </div>
-                      ))}
-        
-                    </div>
-        
-                    {/* CTA */}
-                    <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                    `Hi, I would like to book a free inspection for ${serviceTitle} in ${location}.`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-orange-500 hover:bg-orange-600 px-8 py-3 rounded-lg font-medium shadow-lg shadow-orange-500/30 transition inline-block"
-                >
-                  Get Free Inspection
-                </a>
-        
-                  </div>
-                </section>
-
-        {/* ONLY CHANGE BELOW (Nearby links fix) */}
-
-        {/* NEARBY AREAS */}
-        <section className="py-20 border-t border-white/10 bg-neutral-950">
-          <div className="max-w-6xl mx-auto px-6">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-orange-400 to-indigo-400 bg-clip-text text-transparent">
-                Areas We Serve Near {location}
+        <section className="bg-white px-6 py-14 md:py-20">
+          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.34fr_0.66fr]">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#6d8c35]">
+                Material Choice
+              </p>
+              <h2 className="mt-3 text-3xl font-black text-[#20221c]">
+                Chosen after the opening is checked
               </h2>
-
-              <p className="text-neutral-400 mt-3 max-w-xl mx-auto">
-                We provide {serviceTitle.toLowerCase()} services across {location} and nearby areas with fast installation and affordable pricing.
+              <p className="mt-4 text-sm leading-6 text-[#606451]">
+                Size, exposure, wall strength, daily use, and access all change
+                what should be fitted.
               </p>
             </div>
-
-            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {nearby.map((area, i) => (
-                <Link
-                  key={i}
-                  href={`/services/${service}`}
-                  className="group p-4 rounded-xl border border-white/10 bg-white/5 flex items-center justify-between hover:bg-white/10 hover:-translate-y-1 transition duration-300"
+            <div className="grid gap-3 sm:grid-cols-2">
+              {content.materials.map((material) => (
+                <article
+                  key={material.name}
+                  className="rounded-lg border border-[#dfe5d2] bg-[#f6f7f2] p-5"
                 >
-                  <div className="text-left">
-                    <p className="text-sm text-neutral-400">
-                      {serviceTitle}
-                    </p>
-                    <h3 className="font-semibold text-white">{area}</h3>
-                  </div>
+                  <h3 className="font-black text-[#20221c]">
+                    {material.name}
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-[#606451]">
+                    {material.detail}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
 
-                  <span className="text-orange-400 transform transition group-hover:translate-x-1">
-                    →
+        <section className="bg-[#20221c] px-6 py-14 text-white md:py-20">
+          <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.34fr_0.66fr] lg:items-start">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#e4f06a]">
+                Compare
+              </p>
+              <h2 className="mt-3 text-3xl font-black">
+                When another option makes more sense
+              </h2>
+            </div>
+            <div className="overflow-x-auto rounded-lg border border-white/10">
+              <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+                <thead className="bg-white/8 text-white">
+                  <tr>
+                    <th className="border-b border-white/10 px-4 py-3">
+                      Option
+                    </th>
+                    <th className="border-b border-white/10 px-4 py-3">
+                      Works For
+                    </th>
+                    <th className="border-b border-white/10 px-4 py-3">
+                      Note
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {content.comparison.map((row) => (
+                    <tr key={row.option} className="border-b border-white/10">
+                      <td className="px-4 py-4 font-bold text-white">
+                        {row.option}
+                      </td>
+                      <td className="px-4 py-4 text-white/72">
+                        {row.worksFor}
+                      </td>
+                      <td className="px-4 py-4 text-white/72">{row.note}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#f6f7f2] px-6 py-14 md:py-20">
+          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.34fr_0.66fr]">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#6d8c35]">
+                Working Style
+              </p>
+              <h2 className="mt-3 text-3xl font-black text-[#20221c]">
+                Plain advice before work starts
+              </h2>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {content.whyChoose.map((item) => (
+                <div
+                  key={item}
+                  className="flex gap-3 rounded-lg border border-[#dfe5d2] bg-white p-5"
+                >
+                  <CheckCircle2
+                    className="mt-0.5 shrink-0 text-[#6d8c35]"
+                    size={20}
+                  />
+                  <p className="text-sm leading-6 text-[#343827]">{item}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white px-6 py-14 md:py-20">
+          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.34fr_0.66fr]">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#6d8c35]">
+                Area Links
+              </p>
+              <h2 className="mt-3 text-3xl font-black text-[#20221c]">
+                Useful area links for this work
+              </h2>
+              <p className="mt-4 text-sm leading-6 text-[#606451]">
+                Start with a nearby area when the site condition, access, or
+                building type is close to what you need.
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {featuredAreas.map(({ page, location }) => (
+                <Link
+                  key={`${page.serviceSlug}-${page.locationSlug}`}
+                  href={`/services/${page.serviceSlug}/${page.locationSlug}`}
+                  className="group rounded-lg border border-[#dfe5d2] bg-[#f6f7f2] p-5 transition hover:border-[#6d8c35] hover:bg-[#eef2df]"
+                >
+                  <span className="flex items-start justify-between gap-4 font-black text-[#20221c]">
+                    {location.name}
+                    <MapPin
+                      size={18}
+                      className="mt-0.5 shrink-0 text-[#c73549]"
+                    />
+                  </span>
+                  <span className="mt-1 block text-sm text-[#606451]">
+                    {location.pincode}
+                  </span>
+                  <span className="mt-3 block text-sm leading-6 text-[#606451]">
+                    {page.description}
                   </span>
                 </Link>
               ))}
@@ -663,22 +489,474 @@ export default async function Page({ params }: Props) {
           </div>
         </section>
 
-        {/* FINAL CTA */}
-        <section className="py-16 text-center bg-gradient-to-r from-orange-500/10 via-transparent to-indigo-500/10 border-t border-white/10">
-          <h2 className="text-3xl font-bold">
-            {cta({ location })}
-          </h2>
+        <section className="bg-[#eef2df] px-6 py-14 md:py-20">
+          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.34fr_0.66fr]">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#6d8c35]">
+                Related Work
+              </p>
+              <h2 className="mt-3 text-3xl font-black text-[#20221c]">
+                Services often planned together
+              </h2>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {relatedServices.map((related) => (
+                <Link
+                  key={related.slug}
+                  href={`/services/${related.slug}`}
+                  className="group overflow-hidden rounded-lg border border-[#d6ddc3] bg-white transition hover:border-[#c73549]"
+                >
+                  <div className="relative aspect-[16/9] bg-[#dfe5d2]">
+                    <Image
+                      src={related.image}
+                      alt={related.title}
+                      fill
+                      sizes="(min-width: 768px) 33vw, 100vw"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="p-5">
+                    <span className="flex items-center justify-between gap-4 font-black text-[#20221c]">
+                      {related.title}
+                      <ArrowUpRight
+                        size={18}
+                        className="text-[#c73549] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </span>
+                    <span className="mt-2 block text-sm leading-6 text-[#606451]">
+                      {related.summary}
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
 
-            <a
-            href={`tel:${PHONE_NUMBER}`}
-            className="mt-6 bg-orange-500 px-8 py-3 rounded-lg font-semibold shadow-lg shadow-orange-500/40 hover:bg-orange-600 transition inline-block"
-          >
-            Call Now
-          </a>
+        <section className="bg-white px-6 py-14 md:py-20">
+          <div className="mx-auto max-w-4xl">
+            <p className="text-center text-sm font-bold uppercase tracking-[0.14em] text-[#6d8c35]">
+              Questions
+            </p>
+            <h2 className="mt-3 text-center text-3xl font-black text-[#20221c]">
+              What people ask before booking
+            </h2>
+            <div className="mt-8 space-y-3">
+              {content.faqs.map((faq) => (
+                <details
+                  key={faq.q}
+                  className="rounded-lg border border-[#dfe5d2] bg-[#f6f7f2] p-5"
+                >
+                  <summary className="cursor-pointer font-bold text-[#20221c]">
+                    {faq.q}
+                  </summary>
+                  <p className="mt-3 text-sm leading-6 text-[#606451]">
+                    {faq.a}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
         </section>
       </main>
 
       <Footer />
-    </>
+    </div>
+  );
+}
+
+function StandaloneServicePage({
+  content,
+}: {
+  content: HomeServicePageContent;
+}) {
+  const relatedPages = content.relatedSlugs
+    .map((slug) => {
+      const standalone = getHomeServicePageContent(slug);
+
+      if (standalone) {
+        return {
+          title: standalone.shortTitle,
+          summary: standalone.summary,
+          image: standalone.image,
+          href: `/services/${standalone.slug}`,
+        };
+      }
+
+      const service = getService(slug);
+
+      if (!service) {
+        return null;
+      }
+
+      return {
+        title: service.title,
+        summary: service.summary,
+        image: service.image,
+        href: `/services/${service.slug}`,
+      };
+    })
+    .filter(
+      (
+        item
+      ): item is {
+        title: string;
+        summary: string;
+        image: string;
+        href: string;
+      } => Boolean(item)
+    );
+
+  const schema = [
+    organizationSchema(),
+    webPageSchema({
+      path: `/services/${content.slug}`,
+      name: content.title,
+      description: content.description,
+      image: content.image,
+    }),
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      "@id": `${absoluteUrl(`/services/${content.slug}`)}#service`,
+      name: content.title,
+      serviceType: content.shortTitle,
+      provider: {
+        "@type": "Organization",
+        "@id": `${siteConfig.siteUrl}/#organization`,
+      },
+      description: content.description,
+    },
+    faqSchema(content.faqs),
+    itemListSchema({
+      name: `${content.shortTitle} related work`,
+      path: `/services/${content.slug}`,
+      items: relatedPages.map((related) => ({
+        name: related.title,
+        url: related.href,
+        description: related.summary,
+        image: related.image,
+      })),
+    }),
+    breadcrumbSchema([
+      { name: "Home", url: "/" },
+      { name: content.shortTitle, url: `/services/${content.slug}` },
+    ]),
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#f6f7f2] text-[#20221c]">
+      <Navbar />
+
+      <main>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+
+        <section className="bg-white px-6 py-14 md:py-20">
+          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#6d8c35]">
+                Service Detail
+              </p>
+              <h1 className="mt-4 max-w-3xl text-4xl font-black leading-tight text-[#20221c] md:text-6xl">
+                {content.title}
+              </h1>
+              <div className="mt-5 max-w-2xl space-y-4 text-base leading-7 text-[#606451] md:text-lg md:leading-8">
+                {content.intro.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-2">
+                {["Photos first", "Fit checked", "No forced package"].map(
+                  (item) => (
+                    <span
+                      key={item}
+                      className="rounded-full border border-[#d6ddc3] bg-[#f6f7f2] px-3 py-1 text-xs font-black text-[#546a2f]"
+                    >
+                      {item}
+                    </span>
+                  )
+                )}
+              </div>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a
+                  href={siteConfig.phoneHref}
+                  className="inline-flex items-center gap-2 rounded-md bg-[#c73549] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#9f2537]"
+                >
+                  <Phone size={18} />
+                  Call {siteConfig.phone}
+                </a>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-2 rounded-md border border-[#d6ddc3] px-5 py-3 text-sm font-bold text-[#546a2f] transition hover:border-[#6d8c35]"
+                >
+                  Contact Page
+                  <ArrowUpRight size={18} />
+                </Link>
+              </div>
+            </div>
+
+            <figure>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-[#dfe5d2] bg-[#eef2df]">
+                <Image
+                  src={content.image}
+                  alt={content.heroAlt}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="mt-3 border-l-4 border-[#c73549] pl-4 text-sm leading-6 text-[#606451]">
+                {content.imageCaption}
+              </figcaption>
+              <div className="mt-4 rounded-lg border border-[#dfe5d2] bg-[#f6f7f2] p-5">
+                <p className="text-sm font-black text-[#20221c]">
+                  What to share
+                </p>
+                <p className="mt-2 text-sm leading-6 text-[#606451]">
+                  Send one wide photo, one close photo of the fixing side, and
+                  a short note about the main concern.
+                </p>
+              </div>
+            </figure>
+          </div>
+        </section>
+
+        <section className="bg-[#eef2df] px-6 py-14 md:py-20">
+          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.34fr_0.66fr]">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#6d8c35]">
+                Best For
+              </p>
+              <h2 className="mt-3 text-3xl font-black text-[#20221c]">
+                Where this fitting makes sense
+              </h2>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {content.bestFor.map((item) => (
+                <div
+                  key={item}
+                  className="flex gap-3 rounded-lg border border-[#d6ddc3] bg-white p-5"
+                >
+                  <CheckCircle2
+                    className="mt-0.5 shrink-0 text-[#6d8c35]"
+                    size={20}
+                  />
+                  <p className="text-sm leading-6 text-[#343827]">{item}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white px-6 py-14 md:py-20">
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-3xl">
+              <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#6d8c35]">
+                Process
+              </p>
+              <h2 className="mt-3 text-3xl font-black text-[#20221c]">
+                How the fitting is planned
+              </h2>
+            </div>
+            <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {content.process.map((step, index) => (
+                <article
+                  key={step.title}
+                  className="rounded-lg border border-[#dfe5d2] bg-[#f6f7f2] p-5"
+                >
+                  <p className="text-sm font-black text-[#c73549]">
+                    {String(index + 1).padStart(2, "0")}
+                  </p>
+                  <h3 className="mt-3 text-xl font-black text-[#20221c]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-6 text-[#606451]">
+                    {step.text}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#f6f7f2] px-6 py-14 md:py-20">
+          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.34fr_0.66fr]">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#6d8c35]">
+                Materials
+              </p>
+              <h2 className="mt-3 text-3xl font-black text-[#20221c]">
+                Chosen after checking the opening
+              </h2>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {content.materials.map((material) => (
+                <article
+                  key={material.name}
+                  className="rounded-lg border border-[#dfe5d2] bg-white p-5"
+                >
+                  <h3 className="font-black text-[#20221c]">
+                    {material.name}
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-[#606451]">
+                    {material.detail}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#20221c] px-6 py-14 text-white md:py-20">
+          <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.34fr_0.66fr] lg:items-start">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#e4f06a]">
+                Compare
+              </p>
+              <h2 className="mt-3 text-3xl font-black">
+                Pick the right approach
+              </h2>
+            </div>
+            <div className="overflow-x-auto rounded-lg border border-white/10">
+              <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+                <thead className="bg-white/8 text-white">
+                  <tr>
+                    <th className="border-b border-white/10 px-4 py-3">
+                      Option
+                    </th>
+                    <th className="border-b border-white/10 px-4 py-3">
+                      Works For
+                    </th>
+                    <th className="border-b border-white/10 px-4 py-3">
+                      Note
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {content.comparison.map((row) => (
+                    <tr key={row.option} className="border-b border-white/10">
+                      <td className="px-4 py-4 font-bold text-white">
+                        {row.option}
+                      </td>
+                      <td className="px-4 py-4 text-white/72">
+                        {row.worksFor}
+                      </td>
+                      <td className="px-4 py-4 text-white/72">{row.note}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white px-6 py-14 md:py-20">
+          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.34fr_0.66fr]">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#6d8c35]">
+                Before Booking
+              </p>
+              <h2 className="mt-3 text-3xl font-black text-[#20221c]">
+                Details that change the fitting
+              </h2>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {content.notes.map((item) => (
+                <div
+                  key={item}
+                  className="flex gap-3 rounded-lg border border-[#dfe5d2] bg-[#f6f7f2] p-5"
+                >
+                  <CheckCircle2
+                    className="mt-0.5 shrink-0 text-[#6d8c35]"
+                    size={20}
+                  />
+                  <p className="text-sm leading-6 text-[#343827]">{item}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {relatedPages.length > 0 && (
+          <section className="bg-[#eef2df] px-6 py-14 md:py-20">
+            <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.34fr_0.66fr]">
+              <div>
+                <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#6d8c35]">
+                  Related Work
+                </p>
+                <h2 className="mt-3 text-3xl font-black text-[#20221c]">
+                  Pages worth checking next
+                </h2>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {relatedPages.map((related) => (
+                  <Link
+                    key={related.href}
+                    href={related.href}
+                    className="group overflow-hidden rounded-lg border border-[#d6ddc3] bg-white transition hover:border-[#c73549]"
+                  >
+                    <div className="relative aspect-[16/9] bg-[#dfe5d2]">
+                      <Image
+                        src={related.image}
+                        alt={related.title}
+                        fill
+                        sizes="(min-width: 768px) 33vw, 100vw"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="p-5">
+                      <span className="flex items-center justify-between gap-4 font-black text-[#20221c]">
+                        {related.title}
+                        <ArrowUpRight
+                          size={18}
+                          className="text-[#c73549] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        />
+                      </span>
+                      <span className="mt-2 block text-sm leading-6 text-[#606451]">
+                        {related.summary}
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section className="bg-white px-6 py-14 md:py-20">
+          <div className="mx-auto max-w-4xl">
+            <p className="text-center text-sm font-bold uppercase tracking-[0.14em] text-[#6d8c35]">
+              Questions
+            </p>
+            <h2 className="mt-3 text-center text-3xl font-black text-[#20221c]">
+              What people ask before booking
+            </h2>
+            <div className="mt-8 space-y-3">
+              {content.faqs.map((faq) => (
+                <details
+                  key={faq.q}
+                  className="rounded-lg border border-[#dfe5d2] bg-[#f6f7f2] p-5"
+                >
+                  <summary className="cursor-pointer font-bold text-[#20221c]">
+                    {faq.q}
+                  </summary>
+                  <p className="mt-3 text-sm leading-6 text-[#606451]">
+                    {faq.a}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <Footer hideAddress hideWhatsapp />
+    </div>
   );
 }

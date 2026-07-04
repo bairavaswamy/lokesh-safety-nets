@@ -1,72 +1,96 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FiPhoneCall } from "react-icons/fi";
-import { HiOutlineArrowUp } from "react-icons/hi";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ArrowUp, MessageCircle, Phone } from "lucide-react";
+import { homeServicePages } from "@/app/data/home-service-pages";
+import { siteConfig, whatsappLink } from "@/app/data/site";
 
 export default function FloatingButtons() {
+  const pathname = usePathname();
   const [showTop, setShowTop] = useState(false);
+  const normalizedPathname =
+    pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
+  const isStandaloneServicePage = homeServicePages.some(
+    (service) => normalizedPathname === `/services/${service.slug}`
+  );
 
   useEffect(() => {
-    const handleScroll = () => {
-      setShowTop(window.scrollY > 200);
-    };
-
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setShowTop(window.scrollY > 240);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
-
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-4">
-
-      {/* 🔼 Scroll To Top */}
-      <button
-        onClick={scrollToTop}
-        aria-label="Scroll to top"
-        className={`group backdrop-blur-md bg-white/80 hover:bg-white 
-        text-black p-4 rounded-full shadow-xl 
-        transition-all duration-300 transform hover:scale-110 ${
-          showTop
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-10 pointer-events-none"
-        }`}
-      >
-        <HiOutlineArrowUp className="text-xl transition-transform duration-300 group-hover:-translate-y-1" />
-      </button>
-
-      {/* 📞 Call Button */}
-      <div className="relative group">
-        {/* Tooltip */}
-        <div className="absolute right-16 top-1/2 -translate-y-1/2 
-          bg-black text-white text-xs px-3 py-1 rounded-lg 
-          opacity-0 group-hover:opacity-100 
-          transition whitespace-nowrap">
-          Call us now 📞
-        </div>
-
-        {/* Button */}
+    <>
+      <div className="fixed bottom-5 right-5 z-50 hidden flex-col gap-3 sm:flex">
+        {isStandaloneServicePage ? (
+          <Link
+            href="/contact"
+            aria-label="Contact details"
+            className="grid h-12 w-12 place-items-center rounded-full bg-[#1c9b62] text-white shadow-xl transition hover:scale-105"
+          >
+            <MessageCircle size={22} />
+          </Link>
+        ) : (
+          <a
+            href={whatsappLink(`Hi, I need a quote from ${siteConfig.appName}.`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Chat on WhatsApp"
+            className="grid h-12 w-12 place-items-center rounded-full bg-[#1c9b62] text-white shadow-xl transition hover:scale-105"
+          >
+            <MessageCircle size={22} />
+          </a>
+        )}
         <a
-          href="tel:+918106420981"
-          aria-label="Call Now"
-          className="relative flex items-center justify-center 
-          w-14 h-14 rounded-full 
-          bg-red-600 hover:bg-red-700 
-          shadow-2xl hover:scale-110 
-          transition-all duration-300"
+          href={siteConfig.phoneHref}
+          aria-label="Call now"
+          className="grid h-12 w-12 place-items-center rounded-full bg-[#c73549] text-white shadow-xl transition hover:scale-105"
         >
-          {/* Pulse Ring */}
-          <span className="absolute w-14 h-14 rounded-full bg-red-400 animate-ping opacity-30"></span>
+          <Phone size={21} />
+        </a>
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label="Scroll to top"
+          className={`grid h-12 w-12 place-items-center rounded-full border border-[#dfe5d2] bg-white text-[#546a2f] shadow-xl transition ${
+            showTop ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
+          }`}
+        >
+          <ArrowUp size={21} />
+        </button>
+      </div>
 
-          <FiPhoneCall size={26} className="text-white relative z-10" />
+      <div className="fixed inset-x-3 bottom-3 z-50 grid grid-cols-2 gap-2 rounded-xl border border-white/20 bg-[#20221c]/92 p-2 shadow-2xl backdrop-blur sm:hidden">
+        {isStandaloneServicePage ? (
+          <Link
+            href="/contact"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#1c9b62] px-3 text-sm font-black text-white"
+          >
+            <MessageCircle size={18} />
+            Contact
+          </Link>
+        ) : (
+          <a
+            href={whatsappLink(`Hi, I need a quote from ${siteConfig.appName}.`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#1c9b62] px-3 text-sm font-black text-white"
+          >
+            <MessageCircle size={18} />
+            WhatsApp
+          </a>
+        )}
+        <a
+          href={siteConfig.phoneHref}
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#c73549] px-3 text-sm font-black text-white"
+        >
+          <Phone size={18} />
+          Call
         </a>
       </div>
-    </div>
+    </>
   );
 }

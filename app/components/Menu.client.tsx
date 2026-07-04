@@ -1,364 +1,259 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-
+import { usePathname } from "next/navigation";
+import { ChevronDown, Mail, Phone, Search, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { homeServicePages } from "@/app/data/home-service-pages";
+import { publishedAreaLinks } from "@/app/data/published-pages";
 import {
-  Search,
-  ChevronDown,
-  Shield,
-  Feather,
-  Bird,
-  EyeOff,
-  Mail,
-  Phone,
-  Moon,
-  Sun,
-} from "lucide-react";
+  locations,
+  services,
+  siteConfig,
+  whatsappLink,
+} from "@/app/data/site";
 
-import { services } from "../components/constants/services";
-import { locations } from "../components/constants/locations";
-
-interface Props {
+type Props = {
   open: boolean;
   onClose: () => void;
-}
-
-type Suggestion = {
-  label: string;
-  url: string;
 };
-
-/* ✅ Convert slug → readable title */
-const formatServiceTitle = (slug: string) =>
-  slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 export default function MenuClient({ open, onClose }: Props) {
   const pathname = usePathname();
-  const router = useRouter();
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const [search, setSearch] = useState("");
-  const [activeService, setActiveService] = useState<string | null>(null);
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const [darkMode, setDarkMode] = useState(false);
-
-  /* ICON MAP */
-
-  const iconMap: Record<string, React.ElementType> = {
-    "anti-bird-nets": Feather,
-    "pigeon-safety-nets": Bird,
-    "balcony-safety-nets": Shield,
-    "invisible-grills": EyeOff,
-  };
-
-  /* DARK MODE SYNC */
-
-  useEffect(() => {
-    const saved = localStorage.getItem("theme");
-
-    if (saved === "dark") {
-      setDarkMode(true);
-      document.documentElement.classList.add("dark");
-    }
-  }, []);
-
-  const toggleDarkMode = () => {
-    const next = !darkMode;
-    setDarkMode(next);
-
-    if (next) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
-  };
-
-  /* ✅ SEARCH INDEX */
-
-  const searchIndex: Suggestion[] = useMemo(() => {
-    const index: Suggestion[] = [];
-
-    services.forEach((service) => {
-      const title = formatServiceTitle(service);
-
-      index.push({
-        label: title,
-        url: `/services/${service}`,
-      });
-
-      locations.forEach((loc) => {
-        const slug = loc.toLowerCase().replace(/\s+/g, "-");
-
-        index.push({
-          label: `${title} in ${loc}`,
-          url: `/services/${service}/${slug}`,
-        });
-      });
-    });
-
-    return index;
-  }, []);
-
-  /* SEARCH RESULTS */
+  const [query, setQuery] = useState("");
+  const [activeService, setActiveService] = useState<string | null>(
+    services[0]?.slug ?? null
+  );
+  const normalizedPathname =
+    pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
+  const isStandaloneServicePage = homeServicePages.some(
+    (service) => normalizedPathname === `/services/${service.slug}`
+  );
 
   const suggestions = useMemo(() => {
-    if (!search) return [];
+    const value = query.trim().toLowerCase();
+    if (!value) return [];
 
-    const q = search.toLowerCase();
+    return [
+      ...services.flatMap((service) => [
+        {
+          label: service.title,
+          url: `/services/${service.slug}`,
+        },
+        ...publishedAreaLinks.flatMap((item) => {
+          if (item.serviceSlug !== service.slug) return [];
 
-    return searchIndex
-      .filter((item) => item.label.toLowerCase().includes(q))
+          const location = locations.find(
+            (candidate) => candidate.slug === item.locationSlug
+          );
+
+          if (!location) return [];
+
+          return {
+            label: `${service.title} - ${location.name} ${location.pincode}`,
+            url: `/services/${service.slug}/${location.slug}`,
+          };
+        }),
+      ]),
+      ...homeServicePages.map((service) => ({
+        label: service.shortTitle,
+        url: `/services/${service.slug}`,
+      })),
+    ]
+      .filter((item) => item.label.toLowerCase().includes(value))
       .slice(0, 10);
-  }, [search, searchIndex]);
+  }, [query]);
 
-  /* KEYBOARD NAVIGATION */
+  const getPublishedLocations = (serviceSlug: string) =>
+    publishedAreaLinks
+      .filter((item) => item.serviceSlug === serviceSlug)
+      .map((item) =>
+        locations.find((location) => location.slug === item.locationSlug)
+      )
+      .filter((location): location is NonNullable<typeof location> =>
+        Boolean(location)
+      );
 
-  useEffect(() => {
-    if (!open) return;
-
-    const handler = (e: KeyboardEvent) => {
-      if (!suggestions.length) return;
-
-      if (e.key === "ArrowDown") {
-        setSelectedIndex((p) => (p + 1) % suggestions.length);
-      }
-
-      if (e.key === "ArrowUp") {
-        setSelectedIndex((p) =>
-          p === 0 ? suggestions.length - 1 : p - 1
-        );
-      }
-
-      if (e.key === "Enter") {
-        router.push(suggestions[selectedIndex].url);
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [suggestions, selectedIndex, open, router, onClose]);
-
-  /* AUTOFOCUS */
-
-  useEffect(() => {
-    if (!open) return;
-
-    const isMobile = /Mobi|Android|iPhone|iPad/i.test(
-      navigator.userAgent
-    );
-
-    // if (!isMobile) {
-    //   const t = setTimeout(() => inputRef.current?.focus(), 150);
-    //   return () => clearTimeout(t);
-    // }
-  }, [open]);
+  const navLinks = [
+    { name: "Home", href: "/" },
+    { name: "Projects", href: "/projects" },
+    { name: "About", href: "/about" },
+    { name: "Blog", href: "/blog" },
+    { name: "Contact", href: "/contact" },
+  ];
 
   return (
-    <>
-      {/* OVERLAY */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.button
+            aria-label="Close menu overlay"
+            className="fixed inset-0 z-[95] bg-[#0a1817]/60 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/70 backdrop-blur-xl z-[999]"
           />
-        )}
-      </AnimatePresence>
 
-      {/* SIDEBAR */}
-      <motion.aside
-        initial={false}
-        animate={{ x: open ? 0 : "-100%" }}
-        transition={{ type: "spring", stiffness: 130, damping: 20 }}
-        className="fixed top-0 left-0 h-full w-[320px] z-[1000]"
-      >
-        <div className="h-full flex flex-col bg-gray-900/90 backdrop-blur-3xl border-r border-white/10 shadow-2xl">
-          {/* HEADER */}
-          <div className="px-6 py-6 border-b border-white/10 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-white">
-              Jyoshna Safety Nets
-            </h2>
-
-            <div className="flex items-center gap-3">
-              <button
-                onClick={toggleDarkMode}
-                className="text-gray-400 hover:text-yellow-400"
-              >
-                {darkMode ? <Sun size={18} /> : <Moon size={18} />}
-              </button>
-
+          <motion.aside
+            initial={{ x: "-100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "-100%" }}
+            transition={{ type: "spring", damping: 28, stiffness: 210 }}
+            className="fixed left-0 top-0 z-[100] h-full w-[min(90vw,380px)] overflow-y-auto border-r border-white/10 bg-[#20221c] text-white shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
+                <div>
+                  <p className="text-lg font-bold">{siteConfig.appName}</p>
+                  <p className="text-xs text-white/60">
+                    Safety net enquiries and area links
+                  </p>
+                </div>
               <button
                 onClick={onClose}
-                className="text-gray-400 hover:text-orange-400 text-lg"
+                aria-label="Close menu"
+                className="grid h-10 w-10 place-items-center rounded-lg bg-white/10"
               >
-                ✕
+                <X size={20} />
               </button>
             </div>
-          </div>
 
-          {/* SEARCH */}
-          <div className="px-6 py-4 border-b border-white/10">
-            <div className="relative">
-              <Search
-                size={18}
-                className="absolute left-3 top-2.5 text-gray-400"
-              />
-
-              <input
-                ref={inputRef}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search services..."
-                className="w-full bg-gray-800 border border-white/10 rounded-lg py-2 pl-10 pr-4 text-white text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400"
-              />
-            </div>
-
-            {/* Suggestions */}
-            {suggestions.length > 0 && (
-              <div className="mt-3 bg-gray-800 rounded-lg border border-white/10 overflow-hidden">
-                {suggestions.map((item, i) => (
-                  <Link
-                    key={item.url}
-                    href={item.url}
-                    onClick={onClose}
-                    className={`block px-4 py-2 text-sm ${
-                      i === selectedIndex
-                        ? "bg-yellow-400 text-gray-900"
-                        : "text-gray-300 hover:bg-gray-700"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
+            <div className="space-y-6 px-5 py-5">
+              <div className="relative">
+                <Search
+                  size={18}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50"
+                />
+                <input
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search services or pincodes"
+                  className="h-11 w-full rounded-lg border border-white/10 bg-white/10 pl-10 pr-3 text-sm outline-none focus:border-[#46b8aa]"
+                />
+                {suggestions.length > 0 && (
+                  <div className="mt-2 max-h-72 overflow-y-auto rounded-lg border border-white/10 bg-[#183633] p-2">
+                    {suggestions.map((item) => (
+                      <Link
+                        key={item.url}
+                        href={item.url}
+                        onClick={onClose}
+                        className="block rounded-md px-3 py-2 text-sm text-white/80 hover:bg-white/10"
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
 
-          {/* NAVIGATION */}
-          <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6 hide-scrollbar">
-            <nav className="flex flex-col gap-4 text-sm font-medium">
-              {[
-                { name: "Home", href: "/" },
-                { name: "Projects", href: "/projects" },
-                { name: "About", href: "/about" },
-                { name: "Blogs", href: "/blog" },
-                { name: "Contact", href: "/contact" },
-              ].map((item) => {
-                const active = pathname === item.href;
-
-                return (
+              <nav className="grid gap-2">
+                {navLinks.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={onClose}
-                    className={
-                      active
-                        ? "text-yellow-400"
-                        : "text-white hover:text-yellow-400"
-                    }
+                    className={`rounded-lg px-3 py-2 text-sm font-semibold ${
+                      pathname === item.href
+                        ? "bg-[#c73549] text-white"
+                        : "text-white/80 hover:bg-white/10"
+                    }`}
                   >
                     {item.name}
                   </Link>
-                );
-              })}
-            </nav>
+                ))}
+              </nav>
 
-            {/* SERVICES */}
-            <div>
-              <h3 className="text-xs uppercase text-gray-400 mb-4 tracking-wider">
-                Services
-              </h3>
+              <div>
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-white/50">
+                  Services
+                </p>
+                <div className="space-y-2">
+                  {services.map((service) => {
+                    const isActive = activeService === service.slug;
 
-              {services.map((service) => {
-                const title = formatServiceTitle(service);
-                const Icon = iconMap[service] || Shield;
-                const isActive = activeService === service;
-
-                return (
-                  <div key={service} className="mb-4">
-                    <button
-                      onClick={() =>
-                        setActiveService(isActive ? null : service)
-                      }
-                      className="flex items-center justify-between w-full text-white hover:text-yellow-400"
-                    >
-                      <div className="flex items-center gap-3">
-                        <Icon size={18} />
-                        {title}
-                      </div>
-
-                      <ChevronDown
-                        size={18}
-                        className={`transition-transform ${
-                          isActive ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
-
-                    <AnimatePresence>
-                      {isActive && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          className="overflow-hidden pl-6 mt-2 space-y-1"
+                    return (
+                      <div key={service.slug} className="rounded-lg bg-white/5">
+                        <button
+                          onClick={() =>
+                            setActiveService(isActive ? null : service.slug)
+                          }
+                          className="flex w-full items-center justify-between px-3 py-3 text-left text-sm font-semibold"
                         >
-                          {locations.map((loc) => {
-                            const slug = loc
-                              .toLowerCase()
-                              .replace(/\s+/g, "-");
+                          {service.title}
+                          <ChevronDown
+                            size={16}
+                            className={`transition ${
+                              isActive ? "rotate-180" : ""
+                            }`}
+                          />
+                        </button>
 
-                            return (
+                        {isActive && (
+                          <div className="max-h-60 overflow-y-auto border-t border-white/10 px-3 py-2">
+                            <Link
+                              href={`/services/${service.slug}`}
+                              onClick={onClose}
+                              className="mb-2 block rounded-md bg-white/10 px-3 py-2 text-sm"
+                            >
+                              View {service.title}
+                            </Link>
+                            {getPublishedLocations(service.slug).map((location) => (
                               <Link
-                                key={loc}
-                                href={`/services/${service}/${slug}`}
+                                key={`${service.slug}-${location.slug}`}
+                                href={`/services/${service.slug}/${location.slug}`}
                                 onClick={onClose}
-                                className="block text-sm text-gray-400 hover:text-yellow-400"
+                                className="block rounded-md px-3 py-2 text-sm text-white/70 hover:bg-white/10"
                               >
-                                {title} in {loc}
+                                {location.name} - {location.pincode}
                               </Link>
-                            );
-                          })}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-          </div>
 
-          {/* FOOTER */}
-          <div className="border-t border-white/10 p-4 text-xs text-gray-400 flex items-center justify-between">
-            <span>© {new Date().getFullYear()} Jyoshna</span>
-
-            <div className="flex gap-3">
-              <button
-                onClick={() =>
-                  window.open("mailto:jyoshnainvisiblegrills@gmail.com")
-                }
+            <div className="sticky bottom-0 grid grid-cols-3 gap-2 border-t border-white/10 bg-[#20221c] p-4 text-sm">
+              <a
+                href={siteConfig.phoneHref}
+                className="flex items-center justify-center gap-2 rounded-lg bg-white/10 px-3 py-2"
               >
-                <Mail size={16} />
-              </button>
-
-              <button
-                onClick={() => window.open("tel:+918106420981")}
+                <Phone size={16} /> Call
+              </a>
+              <a
+                href={`mailto:${siteConfig.email}`}
+                className="flex items-center justify-center gap-2 rounded-lg bg-white/10 px-3 py-2"
               >
-                <Phone size={16} />
-              </button>
+                <Mail size={16} /> Mail
+              </a>
+              {isStandaloneServicePage ? (
+                <Link
+                  href="/contact"
+                  onClick={onClose}
+                  className="rounded-lg bg-[#c73549] px-3 py-2 text-center font-semibold"
+                >
+                  Contact
+                </Link>
+              ) : (
+                <a
+                  href={whatsappLink(
+                    `Hi, I need service details from ${siteConfig.appName}.`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-lg bg-[#c73549] px-3 py-2 text-center font-semibold"
+                >
+                  WhatsApp
+                </a>
+              )}
             </div>
-          </div>
-        </div>
-      </motion.aside>
-    </>
+          </motion.aside>
+        </>
+      )}
+    </AnimatePresence>
   );
 }

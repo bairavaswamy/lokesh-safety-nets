@@ -1,14 +1,35 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 /** @type {import('next-sitemap').IConfig} */
+const publishedPages = require("./app/data/published-pages.json");
+
+const standaloneServiceSlugs = [
+  "duct-area-nets",
+  "window-safety-nets",
+  "terrace-safety-nets",
+  "transparent-nets",
+  "ball-stop-nets",
+  "pet-safety-nets",
+  "monkey-safety-nets",
+];
+const serviceSlugs = new Set([
+  ...publishedPages.serviceSlugs,
+  ...standaloneServiceSlugs,
+]);
+const publishedAreaPaths = new Set(
+  Object.entries(publishedPages.areaLinks).flatMap(
+    ([serviceSlug, locationSlugs]) =>
+      locationSlugs.map(
+        (locationSlug) => `/services/${serviceSlug}/${locationSlug}`
+      )
+  )
+);
+
 const config = {
-  siteUrl: "https://jyoshnainvisiblegrills.com",
+  siteUrl: "https://bangaloresafetynets.com",
   generateRobotsTxt: true,
-  
-// important for SEO
-  changefreq: "daily",
+  changefreq: "weekly",
   priority: 0.7,
-
   sitemapSize: 5000,
-
   robotsTxtOptions: {
     policies: [
       {
@@ -16,30 +37,33 @@ const config = {
         allow: "/",
       },
     ],
-    additionalSitemaps: [
-      "https://jyoshnainvisiblegrills.com/sitemap.xml",
-    ],
   },
+  exclude: ["/admin/*", "/api/*", "/private/*", "/404"],
+  transform: async (_config, path) => {
+    const parts = path.split("/").filter(Boolean);
 
-  // 🔥 exclude unwanted routes
-  exclude: ["/admin/*", "/api/*", '/private/*', '/404'],
+    if (parts[0] === "services") {
+      const serviceSlug = parts[1];
+      const locationSlug = parts[2];
 
-  // ✅ transform for custom priority
-  transform: async (config, path) => {
-    let priority = 0.7;
+      if (!serviceSlug || !serviceSlugs.has(serviceSlug)) {
+        return null;
+      }
 
-    if (path === "/") priority = 1.0;
-    if (path.includes("/services")) priority = 0.9;
+      if (locationSlug && !publishedAreaPaths.has(path)) {
+        return null;
+      }
+    }
 
     return {
       loc: path,
-      changefreq: "daily",
-      priority,
+      changefreq: path.includes("/services") ? "weekly" : "monthly",
+      priority: path === "/" ? 1.0 : path.includes("/services") ? 0.9 : 0.7,
       lastmod: new Date().toISOString(),
     };
   },
-   trailingSlash: true,
-  outDir: './out', 
+  trailingSlash: true,
+  outDir: "./out",
 };
 
 module.exports = config;

@@ -7,6 +7,12 @@ html, body {
   padding: 0;
 }
 
+@media (max-width: 639px) {
+  body {
+    padding-bottom: 76px;
+  }
+}
+
 * {
   box-sizing: border-box; /* Helps with responsive layouts */
 }
@@ -36,6 +42,38 @@ html, body {
     background-position: 200% 50%;
   }
 }
+
+@keyframes offerTicker {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.offer-ticker {
+  overflow: hidden;
+}
+
+.offer-ticker-track {
+  display: flex;
+  width: max-content;
+  min-width: 200%;
+  animation: offerTicker 22s linear infinite;
+  will-change: transform;
+}
+
+.offer-ticker:hover .offer-ticker-track {
+  animation-play-state: paused;
+}
+
+.offer-ticker-item {
+  flex: 0 0 auto;
+  padding: 0.5rem 2rem;
+  white-space: nowrap;
+}
+
 /* Works in Chrome, Edge, Safari */
 .hide-scrollbar::-webkit-scrollbar {
   width: 0px;
