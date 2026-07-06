@@ -20,9 +20,9 @@ const reviews = [
 
 export default function Testimonials() {
   return (
-    <section className="bg-[#20221c] px-6 py-14 text-white">
+    <section className="bg-[#073b63] px-6 py-14 text-white">
       <div className="mx-auto max-w-7xl">
-        <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#e4f06a]">
+        <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#ffb347]">
           Customer notes
         </p>
         <h2 className="mt-3 text-3xl font-bold">{siteConfig.appName}</h2>

@@ -53,7 +53,7 @@ export default function DropdownClient() {
       <button
         aria-expanded={open}
         aria-haspopup="menu"
-        className="text-sm font-medium text-[#343827] transition hover:text-[#c73549]"
+        className="text-sm font-medium text-[#143d5b] transition hover:text-[#ff7a00]"
         onClick={() => setOpen((value) => !value)}
       >
         Services
@@ -65,9 +65,9 @@ export default function DropdownClient() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
-            className="absolute right-0 top-9 z-[90] grid w-[720px] grid-cols-[240px_1fr] overflow-hidden rounded-xl border border-[#dfe5d2] bg-white shadow-2xl"
+            className="absolute right-0 top-9 z-[90] grid w-[720px] grid-cols-[240px_1fr] overflow-hidden rounded-xl border border-[#d7e8ee] bg-white shadow-2xl"
           >
-            <div className="border-r border-[#dfe5d2] bg-[#f6f7f2] p-3">
+            <div className="border-r border-[#d7e8ee] bg-[#f4f8fb] p-3">
               {services.map((service) => (
                 <Link
                   key={service.slug}
@@ -75,8 +75,8 @@ export default function DropdownClient() {
                   onMouseEnter={() => setActiveService(service.slug)}
                   className={`block rounded-lg px-3 py-3 text-sm font-semibold transition ${
                     active.slug === service.slug
-                      ? "bg-[#546a2f] text-white"
-                      : "text-[#343827] hover:bg-[#eef2df]"
+                      ? "bg-[#0b8fa4] text-white"
+                      : "text-[#143d5b] hover:bg-[#e8f6f8]"
                   }`}
                 >
                   {service.title}
@@ -85,7 +85,7 @@ export default function DropdownClient() {
             </div>
 
             <div className="p-4">
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#6a7d79]">
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#527887]">
                 Useful Area Links
               </p>
               <div className="grid max-h-96 grid-cols-2 gap-2 overflow-y-auto pr-2">
@@ -93,10 +93,10 @@ export default function DropdownClient() {
                   <Link
                     key={`${active.slug}-${location.slug}`}
                     href={`/services/${active.slug}/${location.slug}`}
-                    className="rounded-lg border border-transparent px-3 py-2 text-sm text-[#343827] transition hover:border-[#dfe5d2] hover:bg-[#eef2df]"
+                    className="rounded-lg border border-transparent px-3 py-2 text-sm text-[#143d5b] transition hover:border-[#d7e8ee] hover:bg-[#e8f6f8]"
                   >
                     <span className="block font-medium">{location.name}</span>
-                    <span className="text-xs text-[#6a7d79]">
+                    <span className="text-xs text-[#527887]">
                       {location.pincode}
                     </span>
                   </Link>

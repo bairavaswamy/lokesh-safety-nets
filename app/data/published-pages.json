@@ -185,7 +185,12 @@
     "vijayanagar",
     "vishweshwara-nagar",
     "yadavagiri",
-    "yelwal"
+    "yelwal",
+    "kadri",
+    "bejai",
+    "kankanady",
+    "hampankatta",
+    "surathkal"
   ],
   "areaLinks": {
     "balcony-safety-nets": [
@@ -365,7 +370,12 @@
       "yadavagiri",
       "yelahanka",
       "yelwal",
-      "yeswantpur"
+      "yeswantpur",
+      "kadri",
+      "bejai",
+      "kankanady",
+      "hampankatta",
+      "surathkal"
     ],
     "pigeon-safety-nets": [
       "adugodi",
@@ -532,7 +542,12 @@
       "wilson-garden",
       "yadavagiri",
       "yelahanka",
-      "yeswantpur"
+      "yeswantpur",
+      "kadri",
+      "bejai",
+      "kankanady",
+      "hampankatta",
+      "surathkal"
     ],
     "invisible-grills": [
       "adugodi",
@@ -608,7 +623,12 @@
       "vijayanagar",
       "whitefield",
       "yadavagiri",
-      "yelahanka"
+      "yelahanka",
+      "kadri",
+      "bejai",
+      "kankanady",
+      "hampankatta",
+      "surathkal"
     ],
     "sports-nets": [
       "air-force-station-yelahanka",
@@ -655,7 +675,12 @@
       "university-campus",
       "vijayanagar",
       "whitefield",
-      "yelahanka"
+      "yelahanka",
+      "kadri",
+      "bejai",
+      "kankanady",
+      "hampankatta",
+      "surathkal"
     ],
     "bird-spikes-installation": [
       "arabic-college",
@@ -695,7 +720,12 @@
       "shanthinagar",
       "shivajinagar",
       "v-v-market",
-      "yadavagiri"
+      "yadavagiri",
+      "kadri",
+      "bejai",
+      "kankanady",
+      "hampankatta",
+      "surathkal"
     ]
   }
 }

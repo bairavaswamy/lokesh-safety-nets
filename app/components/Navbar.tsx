@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, Moon, Search, Sun } from "lucide-react";
@@ -133,22 +134,21 @@ function Navbar() {
         <header
           className={`w-full max-w-7xl rounded-xl border transition ${
             scrolled
-              ? "border-[#546a2f]/15 bg-white/95 shadow-xl shadow-[#546a2f]/10 backdrop-blur"
+              ? "border-[#0b8fa4]/15 bg-white/95 shadow-xl shadow-[#0b8fa4]/10 backdrop-blur"
               : "border-white/20 bg-white/80 backdrop-blur"
           }`}
         >
           <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
-            <Link href="/" className="flex items-center gap-3">
-              <span className="grid h-11 w-11 place-items-center rounded-lg bg-[#546a2f] text-sm font-bold text-white ring-2 ring-[#c73549]/40">
-                {siteConfig.shortName}
-              </span>
-              <span>
-                <span className="block text-sm font-bold text-[#546a2f] md:text-base">
-                  {siteConfig.appName}
-                </span>
-                <span className="block text-xs text-[#606451]">
-                  Nets, grills and spikes
-                </span>
+            <Link href="/" className="flex shrink-0 items-center">
+              <span className="relative block h-12 w-[202px] md:h-14 md:w-[236px]">
+                <Image
+                  src={siteConfig.logo}
+                  alt={`${siteConfig.appName} logo`}
+                  fill
+                  sizes="(min-width: 768px) 236px, 202px"
+                  className="object-contain"
+                  priority
+                />
               </span>
             </Link>
 
@@ -159,8 +159,8 @@ function Navbar() {
                   href={item.href}
                   className={`text-sm font-medium transition ${
                     pathname === item.href
-                      ? "text-[#c73549]"
-                      : "text-[#343827] hover:text-[#c73549]"
+                      ? "text-[#ff7a00]"
+                      : "text-[#143d5b] hover:text-[#ff7a00]"
                   }`}
                 >
                   {item.name}
@@ -173,7 +173,7 @@ function Navbar() {
               <div className="relative">
                 <Search
                   size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6a7d79]"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#527887]"
                 />
                 <input
                   ref={inputRef}
@@ -182,15 +182,15 @@ function Navbar() {
                   onChange={(event) => setQuery(event.target.value)}
                   onFocus={() => setFocused(true)}
                   placeholder="Search area or service"
-                  className="h-10 w-64 rounded-lg border border-[#dfe5d2] bg-white pl-9 pr-3 text-sm outline-none transition focus:border-[#6d8c35] focus:ring-2 focus:ring-[#6d8c35]/20"
+                  className="h-10 w-64 rounded-lg border border-[#d7e8ee] bg-white pl-9 pr-3 text-sm outline-none transition focus:border-[#0ba7b6] focus:ring-2 focus:ring-[#0ba7b6]/20"
                 />
                 {focused && suggestions.length > 0 && (
-                  <div className="absolute right-0 top-12 z-[90] max-h-80 w-80 overflow-y-auto rounded-xl border border-[#dfe5d2] bg-white p-2 shadow-2xl">
+                  <div className="absolute right-0 top-12 z-[90] max-h-80 w-80 overflow-y-auto rounded-xl border border-[#d7e8ee] bg-white p-2 shadow-2xl">
                     {suggestions.map((item) => (
                       <Link
                         key={item.url}
                         href={item.url}
-                        className="block rounded-lg px-3 py-2 text-sm text-[#343827] hover:bg-[#eef2df]"
+                        className="block rounded-lg px-3 py-2 text-sm text-[#143d5b] hover:bg-[#e8f6f8]"
                       >
                         {item.label}
                       </Link>
@@ -202,7 +202,7 @@ function Navbar() {
               <button
                 onClick={toggleDark}
                 aria-label="Toggle color mode"
-                className="grid h-10 w-10 place-items-center rounded-lg border border-[#dfe5d2] text-[#546a2f] transition hover:border-[#c73549] hover:text-[#c73549]"
+                className="grid h-10 w-10 place-items-center rounded-lg border border-[#d7e8ee] text-[#0b8fa4] transition hover:border-[#ff7a00] hover:text-[#ff7a00]"
               >
                 {dark ? <Sun size={18} /> : <Moon size={18} />}
               </button>
@@ -210,7 +210,7 @@ function Navbar() {
               {isStandaloneServicePage ? (
                 <Link
                   href="/contact"
-                  className="rounded-lg bg-[#c73549] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-[#c73549]/20 transition hover:bg-[#9f2537]"
+                  className="rounded-lg bg-[#ff7a00] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-[#ff7a00]/20 transition hover:bg-[#d95f00]"
                 >
                   Contact
                 </Link>
@@ -219,7 +219,7 @@ function Navbar() {
                   href={whatsappLink(
                     `Hi, I need a quote from ${siteConfig.appName}.`
                   )}
-                  className="rounded-lg bg-[#c73549] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-[#c73549]/20 transition hover:bg-[#9f2537]"
+                  className="rounded-lg bg-[#ff7a00] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-[#ff7a00]/20 transition hover:bg-[#d95f00]"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -231,7 +231,7 @@ function Navbar() {
             <button
               onClick={() => setOpen(true)}
               aria-label="Open menu"
-              className="grid h-10 w-10 place-items-center rounded-lg border border-[#dfe5d2] text-[#546a2f] lg:hidden"
+              className="grid h-10 w-10 place-items-center rounded-lg border border-[#d7e8ee] text-[#0b8fa4] lg:hidden"
             >
               <Menu size={20} />
             </button>

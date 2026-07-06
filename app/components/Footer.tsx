@@ -1,5 +1,7 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Mail, MapPin, Phone } from "lucide-react";
+import SocialLinks from "@/app/components/SocialLinks";
 import { bangaloreGmbPoints } from "@/app/data/gmb-points";
 import {
   services,
@@ -22,20 +24,18 @@ export default function Footer({
     .join(" and ");
 
   return (
-    <footer className="border-t border-[#dfe5d2] bg-[#20221c] text-white">
+    <footer className="border-t border-[#d7e8ee] bg-[#073b63] text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-12 md:grid-cols-2 lg:grid-cols-[1.2fr_0.8fr_1fr]">
         <div>
-          <div className="mb-4 flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-lg bg-[#c73549] text-sm font-bold">
-              {siteConfig.shortName}
-            </span>
-            <div>
-              <p className="font-bold">{siteConfig.appName}</p>
-              <p className="text-sm text-white/55">
-                Safety nets, grills and spikes
-              </p>
-            </div>
-          </div>
+          <Link href="/" className="mb-4 inline-flex">
+            <Image
+              src={siteConfig.logo}
+              alt={`${siteConfig.appName} logo`}
+              width={264}
+              height={63}
+              className="h-auto w-[240px] rounded-lg bg-white p-2"
+            />
+          </Link>
           <p className="max-w-sm text-sm leading-6 text-white/65">
             Safety nets, grills, sports nets, and bird-control fittings for
             homes, flats, terraces, and utility spaces.
@@ -51,7 +51,7 @@ export default function Footer({
               <li key={service.slug}>
                 <Link
                   href={`/services/${service.slug}`}
-                  className="text-white/70 transition hover:text-[#c73549]"
+                  className="text-white/70 transition hover:text-[#ff7a00]"
                 >
                   {service.title}
                 </Link>
@@ -67,19 +67,19 @@ export default function Footer({
           <div className="space-y-3 text-sm text-white/70">
             <a
               href={siteConfig.phoneHref}
-              className="flex items-center gap-2 transition hover:text-[#c73549]"
+              className="flex items-center gap-2 transition hover:text-[#ff7a00]"
             >
               <Phone size={16} /> {siteConfig.phone}
             </a>
             <a
               href={siteConfig.secondaryPhoneHref}
-              className="flex items-center gap-2 transition hover:text-[#c73549]"
+              className="flex items-center gap-2 transition hover:text-[#ff7a00]"
             >
               <Phone size={16} /> {siteConfig.secondaryPhone}
             </a>
             <a
               href={`mailto:${siteConfig.email}`}
-              className="flex items-center gap-2 transition hover:text-[#c73549]"
+              className="flex items-center gap-2 transition hover:text-[#ff7a00]"
             >
               <Mail size={16} /> {siteConfig.email}
             </a>
@@ -90,10 +90,18 @@ export default function Footer({
               </p>
             )}
           </div>
+          <div className="mt-5">
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-white/45">
+              Social
+            </p>
+            <SocialLinks
+              linkClassName="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/5 text-white/75 transition hover:border-[#ff7a00] hover:text-[#ff7a00]"
+            />
+          </div>
           {hideWhatsapp ? (
             <Link
               href="/contact"
-              className="mt-5 inline-block rounded-lg bg-[#c73549] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#9f2537]"
+              className="mt-5 inline-block rounded-lg bg-[#ff7a00] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#d95f00]"
             >
               Contact Details
             </Link>
@@ -104,7 +112,7 @@ export default function Footer({
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 inline-block rounded-lg bg-[#c73549] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#9f2537]"
+              className="mt-5 inline-block rounded-lg bg-[#ff7a00] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#d95f00]"
             >
               Chat on WhatsApp
             </a>

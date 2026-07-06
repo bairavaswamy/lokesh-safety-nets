@@ -15,17 +15,17 @@ export default function Stats() {
   ];
 
   return (
-    <section className="bg-[#eef2df] px-6 py-14">
+    <section className="bg-[#e8f6f8] px-6 py-14">
       <div className="mx-auto grid max-w-7xl gap-5 text-center md:grid-cols-3">
         {stats.map((item) => (
           <div
             key={item.title}
-            className="rounded-lg border border-[#d6ddc3] bg-white p-8"
+            className="rounded-lg border border-[#cce2e9] bg-white p-8"
           >
-            <p className="text-xl font-black text-[#20221c]">
+            <p className="text-xl font-black text-[#073b63]">
               {item.title}
             </p>
-            <p className="mt-3 text-sm leading-6 text-[#606451]">
+            <p className="mt-3 text-sm leading-6 text-[#526b78]">
               {item.text}
             </p>
           </div>

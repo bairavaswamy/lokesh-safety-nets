@@ -6,13 +6,13 @@ export default function Projects() {
   return (
     <section className="bg-white px-6 py-14">
       <div className="mx-auto max-w-7xl">
-        <h2 className="text-3xl font-bold text-[#20221c]">Work Gallery</h2>
+        <h2 className="text-3xl font-bold text-[#073b63]">Work Gallery</h2>
         <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {services.map((service) => (
             <Link
               key={service.slug}
               href={`/services/${service.slug}`}
-              className="group overflow-hidden rounded-lg border border-[#dfe5d2] bg-white"
+              className="group overflow-hidden rounded-lg border border-[#d7e8ee] bg-white"
             >
               <div className="relative aspect-[4/3]">
                 <Image
@@ -24,7 +24,7 @@ export default function Projects() {
                 />
               </div>
               <div className="p-4">
-                <h3 className="font-bold text-[#20221c]">{service.title}</h3>
+                <h3 className="font-bold text-[#073b63]">{service.title}</h3>
               </div>
             </Link>
           ))}

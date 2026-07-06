@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Mail, Phone, Search, X } from "lucide-react";
@@ -89,7 +90,7 @@ export default function MenuClient({ open, onClose }: Props) {
         <>
           <motion.button
             aria-label="Close menu overlay"
-            className="fixed inset-0 z-[95] bg-[#0a1817]/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[95] bg-[#061a2a]/60 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -101,12 +102,18 @@ export default function MenuClient({ open, onClose }: Props) {
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
             transition={{ type: "spring", damping: 28, stiffness: 210 }}
-            className="fixed left-0 top-0 z-[100] h-full w-[min(90vw,380px)] overflow-y-auto border-r border-white/10 bg-[#20221c] text-white shadow-2xl"
+            className="fixed left-0 top-0 z-[100] h-full w-[min(90vw,380px)] overflow-y-auto border-r border-white/10 bg-[#073b63] text-white shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
                 <div>
-                  <p className="text-lg font-bold">{siteConfig.appName}</p>
-                  <p className="text-xs text-white/60">
+                  <Image
+                    src={siteConfig.logo}
+                    alt={`${siteConfig.appName} logo`}
+                    width={224}
+                    height={53}
+                    className="h-auto w-[210px] rounded-lg bg-white p-2"
+                  />
+                  <p className="mt-2 text-xs text-white/60">
                     Safety net enquiries and area links
                   </p>
                 </div>
@@ -129,10 +136,10 @@ export default function MenuClient({ open, onClose }: Props) {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search services or pincodes"
-                  className="h-11 w-full rounded-lg border border-white/10 bg-white/10 pl-10 pr-3 text-sm outline-none focus:border-[#46b8aa]"
+                  className="h-11 w-full rounded-lg border border-white/10 bg-white/10 pl-10 pr-3 text-sm outline-none focus:border-[#0ba7b6]"
                 />
                 {suggestions.length > 0 && (
-                  <div className="mt-2 max-h-72 overflow-y-auto rounded-lg border border-white/10 bg-[#183633] p-2">
+                  <div className="mt-2 max-h-72 overflow-y-auto rounded-lg border border-white/10 bg-[#0b4778] p-2">
                     {suggestions.map((item) => (
                       <Link
                         key={item.url}
@@ -155,7 +162,7 @@ export default function MenuClient({ open, onClose }: Props) {
                     onClick={onClose}
                     className={`rounded-lg px-3 py-2 text-sm font-semibold ${
                       pathname === item.href
-                        ? "bg-[#c73549] text-white"
+                        ? "bg-[#ff7a00] text-white"
                         : "text-white/80 hover:bg-white/10"
                     }`}
                   >
@@ -217,7 +224,7 @@ export default function MenuClient({ open, onClose }: Props) {
               </div>
             </div>
 
-            <div className="sticky bottom-0 grid grid-cols-3 gap-2 border-t border-white/10 bg-[#20221c] p-4 text-sm">
+            <div className="sticky bottom-0 grid grid-cols-3 gap-2 border-t border-white/10 bg-[#073b63] p-4 text-sm">
               <a
                 href={siteConfig.phoneHref}
                 className="flex items-center justify-center gap-2 rounded-lg bg-white/10 px-3 py-2"
@@ -234,7 +241,7 @@ export default function MenuClient({ open, onClose }: Props) {
                 <Link
                   href="/contact"
                   onClick={onClose}
-                  className="rounded-lg bg-[#c73549] px-3 py-2 text-center font-semibold"
+                  className="rounded-lg bg-[#ff7a00] px-3 py-2 text-center font-semibold"
                 >
                   Contact
                 </Link>
@@ -245,7 +252,7 @@ export default function MenuClient({ open, onClose }: Props) {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg bg-[#c73549] px-3 py-2 text-center font-semibold"
+                  className="rounded-lg bg-[#ff7a00] px-3 py-2 text-center font-semibold"
                 >
                   WhatsApp
                 </a>

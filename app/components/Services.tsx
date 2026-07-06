@@ -4,12 +4,12 @@ import { services } from "@/app/data/site";
 
 export default function Services() {
   return (
-    <section className="bg-[#f6f7f2] px-6 py-14">
+    <section className="bg-[#f4f8fb] px-6 py-14">
       <div className="mx-auto max-w-7xl">
-        <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#6d8c35]">
+        <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#0ba7b6]">
           Installation services
         </p>
-        <h2 className="mt-3 text-3xl font-bold text-[#20221c]">
+        <h2 className="mt-3 text-3xl font-bold text-[#073b63]">
           Focused safety solutions
         </h2>
         <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-5">
@@ -17,7 +17,7 @@ export default function Services() {
             <Link
               key={service.slug}
               href={`/services/${service.slug}`}
-              className="overflow-hidden rounded-lg border border-[#dfe5d2] bg-white transition hover:-translate-y-1 hover:shadow-xl"
+              className="overflow-hidden rounded-lg border border-[#d7e8ee] bg-white transition hover:-translate-y-1 hover:shadow-xl"
             >
               <div className="relative aspect-[4/3]">
                 <Image
@@ -29,8 +29,8 @@ export default function Services() {
                 />
               </div>
               <div className="p-4">
-                <h3 className="font-bold text-[#20221c]">{service.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#606451]">
+                <h3 className="font-bold text-[#073b63]">{service.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-[#526b78]">
                   {service.summary}
                 </p>
               </div>

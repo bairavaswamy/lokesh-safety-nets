@@ -1,6 +1,8 @@
 import { bangaloreManualAreaPages } from "./bangalore-area-content";
+import { mangaloreManualAreaPages } from "./mangalore-area-content";
 import { publishedAreaLinks } from "./published-pages";
 import { priorityAreaPages } from "./priority-area-content";
+import { locationSlugAliases, resolveLocationSlug } from "./site";
 
 export type ServicePageContent = {
   slug: string;
@@ -10482,6 +10484,7 @@ const mysuruManualAreaPages: AreaPageContent[] = Object.entries(areaCopy)
 const allManualAreaPages: AreaPageContent[] = [
   ...mysuruManualAreaPages,
   ...bangaloreManualAreaPages,
+  ...mangaloreManualAreaPages,
   ...priorityAreaPages,
 ];
 
@@ -10506,9 +10509,12 @@ export function getServicePageContent(slug: string) {
 }
 
 export function getAreaPageContent(serviceSlug: string, locationSlug: string) {
+  const resolvedLocationSlug = resolveLocationSlug(locationSlug);
+
   return manualAreaPages.find(
     (page) =>
-      page.serviceSlug === serviceSlug && page.locationSlug === locationSlug
+      page.serviceSlug === serviceSlug &&
+      page.locationSlug === resolvedLocationSlug
   );
 }
 
@@ -10517,8 +10523,19 @@ export function getAreaPagesForService(serviceSlug: string) {
 }
 
 export function getPublishedAreaParams() {
-  return manualAreaPages.map((page) => ({
+  const publishedParams = manualAreaPages.map((page) => ({
     service: page.serviceSlug,
     location: page.locationSlug,
   }));
+
+  const aliasParams = manualAreaPages.flatMap((page) =>
+    Object.entries(locationSlugAliases)
+      .filter(([, canonicalSlug]) => canonicalSlug === page.locationSlug)
+      .map(([aliasSlug]) => ({
+        service: page.serviceSlug,
+        location: aliasSlug,
+      }))
+  );
+
+  return [...publishedParams, ...aliasParams];
 }

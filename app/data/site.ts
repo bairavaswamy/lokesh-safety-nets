@@ -18,20 +18,20 @@ export type ServiceLocation = {
   name: string;
   pincode: string;
   slug: string;
-  city: "Bangalore" | "Mysore";
+  city: "Bangalore" | "Mysore" | "Mangalore";
 };
 
 export const siteConfig = {
   appName: "Lokesh Enterprises",
   businessName: "Lokesh Safety Solutions",
   shortName: "LE",
-  siteUrl: "https://bangaloresafetynets.com",
+  siteUrl: "https://lokeshsafetynets.com",
   phone: "+91 90086 58808",
   phoneHref: "tel:+919008658808",
   secondaryPhone: "+91 85220 76749",
   secondaryPhoneHref: "tel:+918522076749",
   whatsappNumber: "919008658808",
-  email: "hello@bangaloresafetynets.com",
+  email: "hello@lokeshsafetynets.com",
   address: primaryBangaloreGmbPoint.address,
   city: "Bangalore",
   region: "Karnataka",
@@ -42,7 +42,23 @@ export const siteConfig = {
   },
   hours: "Mon-Sun 8:00 AM-9:00 PM",
   image: "/generated/bangalore-safety-nets-hero-home.webp",
-  logo: "/brand-mark.svg",
+  logo: "/generated/lokesh-safety-nets-logo.webp",
+  logoIcon: "/favicon.png",
+  socialHandle: "lokeshsafetyents",
+  socialLinks: [
+    {
+      name: "Instagram",
+      url: "https://www.instagram.com/lokeshsafetyents/",
+    },
+    {
+      name: "Facebook",
+      url: "https://www.facebook.com/lokeshsafetyents/",
+    },
+    {
+      name: "Pinterest",
+      url: "https://www.pinterest.com/lokeshsafetyents/",
+    },
+  ],
 };
 
 const organizationId = `${siteConfig.siteUrl}/#organization`;
@@ -222,12 +238,29 @@ const mysuruLocationInput = [
   ["Yelwal", "571130"],
 ] as const;
 
+const mangaloreLocationInput = [
+  ["Kadri", "575002"],
+  ["Bejai", "575004"],
+  ["Kankanady", "575002"],
+  ["Hampankatta", "575001"],
+  ["Surathkal", "575014"],
+] as const;
+
 export const mysuruLocations: ServiceLocation[] = mysuruLocationInput.map(
   ([name, pincode]) => ({
     name,
     pincode,
     slug: toSlug(name),
     city: "Mysore",
+  })
+);
+
+export const mangaloreLocations: ServiceLocation[] = mangaloreLocationInput.map(
+  ([name, pincode]) => ({
+    name,
+    pincode,
+    slug: toSlug(name),
+    city: "Mangalore",
   })
 );
 
@@ -240,17 +273,28 @@ export const bangaloreLocations: ServiceLocation[] =
 export const locations: ServiceLocation[] = [
   ...bangaloreLocations,
   ...mysuruLocations,
+  ...mangaloreLocations,
 ];
 
 export const serviceSlugs = services.map((service) => service.slug);
 export const locationNames = locations.map((location) => location.name);
+
+export const locationSlugAliases: Record<string, string> = {
+  kadiri: "kadri",
+};
+
+export function resolveLocationSlug(slug: string) {
+  return locationSlugAliases[slug] ?? slug;
+}
 
 export function getService(slug: string) {
   return services.find((service) => service.slug === slug);
 }
 
 export function getLocation(slug: string) {
-  return locations.find((location) => location.slug === slug);
+  const resolvedSlug = resolveLocationSlug(slug);
+
+  return locations.find((location) => location.slug === resolvedSlug);
 }
 
 export function whatsappLink(message: string) {
@@ -262,7 +306,19 @@ export function whatsappLink(message: string) {
 export function absoluteUrl(path = "") {
   if (!path) return siteConfig.siteUrl;
   if (path.startsWith("http")) return path;
-  return `${siteConfig.siteUrl}${path.startsWith("/") ? path : `/${path}`}`;
+
+  const rawPath = path.startsWith("/") ? path : `/${path}`;
+  const suffixIndex = rawPath.search(/[?#]/);
+  const pathname =
+    suffixIndex >= 0 ? rawPath.slice(0, suffixIndex) : rawPath;
+  const suffix = suffixIndex >= 0 ? rawPath.slice(suffixIndex) : "";
+  const hasFileExtension = /\/[^/]+\.[^/]+$/.test(pathname);
+  const normalizedPath =
+    pathname !== "/" && !pathname.endsWith("/") && !hasFileExtension
+      ? `${pathname}/`
+      : pathname;
+
+  return `${siteConfig.siteUrl}${normalizedPath}${suffix}`;
 }
 
 export function organizationSchema() {
@@ -277,6 +333,7 @@ export function organizationSchema() {
     logo: absoluteUrl(siteConfig.logo),
     image: absoluteUrl(siteConfig.image),
     telephone: siteConfig.phone,
+    sameAs: siteConfig.socialLinks.map((link) => link.url),
     contactPoint: [
       {
         "@type": "ContactPoint",
@@ -359,6 +416,7 @@ export function localBusinessSchema(point = primaryBangaloreGmbPoint) {
     email: siteConfig.email,
     image: absoluteUrl(siteConfig.image),
     logo: absoluteUrl(siteConfig.logo),
+    sameAs: siteConfig.socialLinks.map((link) => link.url),
     priceRange: "Contact for quote",
     hasMap: point.mapUrl,
     address: {
@@ -437,7 +495,7 @@ export function serviceSchema(
   providerPoint?: BangaloreGmbPoint
 ) {
   const area = location
-    ? `${location.name} ${location.pincode}`
+    ? `${location.name}, ${location.city} ${location.pincode}`
     : `${siteConfig.city} service areas`;
   const url = location
     ? `/services/${service.slug}/${location.slug}`

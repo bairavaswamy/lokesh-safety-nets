@@ -67,7 +67,7 @@ export default function HeroCarousel() {
   };
 
   return (
-    <section className="relative min-h-[520px] overflow-hidden bg-[#20221c] text-white md:min-h-[600px]">
+    <section className="relative min-h-[520px] overflow-hidden bg-[#073b63] text-white md:min-h-[600px]">
       {heroSlides.map((slide, index) => (
         <Image
           key={slide.image}
@@ -77,19 +77,20 @@ export default function HeroCarousel() {
           priority={index === 0}
           sizes="100vw"
           style={{ objectPosition: slide.position }}
-          className={`object-cover transition-opacity duration-700 ${
+          className={`object-cover brightness-[1.08] saturate-[1.08] transition-opacity duration-700 ${
             index === activeIndex ? "opacity-100" : "opacity-0"
           }`}
         />
       ))}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,25,20,0.78)_0%,rgba(23,25,20,0.48)_40%,rgba(23,25,20,0.76)_100%)] md:bg-[linear-gradient(90deg,rgba(23,25,20,0.95)_0%,rgba(23,25,20,0.76)_40%,rgba(23,25,20,0.2)_100%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#f6f7f2] to-transparent" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,37,64,0.72)_0%,rgba(7,59,99,0.42)_46%,rgba(5,37,64,0.76)_100%)] md:bg-[linear-gradient(90deg,rgba(5,37,64,0.84)_0%,rgba(7,59,99,0.62)_38%,rgba(7,59,99,0.22)_68%,rgba(7,59,99,0.06)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(11,167,182,0.13),transparent_60%)] md:bg-[radial-gradient(circle_at_28%_52%,rgba(11,167,182,0.18),transparent_44%)]" />
+      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#f4f8fb] to-transparent" />
 
       <button
         type="button"
         aria-label="Previous hero slide"
         onClick={() => moveSlide(-1)}
-        className="absolute left-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/16 bg-[#20221c]/42 text-white backdrop-blur transition hover:bg-[#20221c]/62 md:left-6 md:h-12 md:w-12"
+        className="absolute left-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/16 bg-[#073b63]/42 text-white backdrop-blur transition hover:bg-[#073b63]/62 md:left-6 md:h-12 md:w-12"
       >
         <ChevronLeft size={22} />
       </button>
@@ -97,41 +98,41 @@ export default function HeroCarousel() {
         type="button"
         aria-label="Next hero slide"
         onClick={() => moveSlide(1)}
-        className="absolute right-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/16 bg-[#20221c]/42 text-white backdrop-blur transition hover:bg-[#20221c]/62 md:right-6 md:h-12 md:w-12"
+        className="absolute right-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/16 bg-[#073b63]/42 text-white backdrop-blur transition hover:bg-[#073b63]/62 md:right-6 md:h-12 md:w-12"
       >
         <ChevronRight size={22} />
       </button>
 
       <div className="relative mx-auto flex min-h-[520px] max-w-7xl flex-col items-center justify-center px-8 py-12 text-center md:min-h-[600px] md:items-start md:px-20 md:py-16 md:text-left lg:px-24">
-        <p className="text-sm font-black uppercase tracking-[0.14em] text-[#e4f06a]">
+        <p className="text-sm font-black uppercase tracking-[0.14em] text-[#8ce8f1] drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
           {siteConfig.appName}
         </p>
-        <h1 className="mt-4 max-w-3xl text-4xl font-black leading-tight md:text-6xl">
+        <h1 className="mt-4 max-w-3xl text-4xl font-black leading-tight text-white drop-shadow-[0_5px_24px_rgba(0,0,0,0.72)] md:text-6xl">
           {activeSlide.title}
         </h1>
-        <p className="mt-5 max-w-xl text-lg leading-7 text-white/78 md:text-xl md:leading-8">
+        <p className="mt-5 max-w-xl text-lg font-semibold leading-7 text-white/92 drop-shadow-[0_3px_16px_rgba(0,0,0,0.68)] md:text-xl md:leading-8">
           {activeSlide.text}
         </p>
-        <p className="mt-3 max-w-xl text-sm font-bold leading-6 text-white/72">
-          Bangalore and Mysuru homes. Send photos first, then book a site
-          check.
+        <p className="mt-3 max-w-xl text-sm font-bold leading-6 text-[#d8f7fb] drop-shadow-[0_3px_14px_rgba(0,0,0,0.65)]">
+          Bangalore, Mysuru, and Mangalore homes. Send photos first, then book
+          a site check.
         </p>
 
-        <div className="mt-7 flex w-full flex-col items-center gap-3 md:w-auto md:flex-row md:items-start">
+        <div className="mt-6 flex w-full flex-col items-center gap-2.5 md:w-auto md:flex-row md:items-start">
           <a
             href={whatsappLink(activeSlide.prompt)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-14 w-full max-w-[330px] items-center justify-center gap-2 rounded-md bg-[#c73549] px-6 py-4 text-base font-black text-white shadow-[0_16px_34px_rgba(0,0,0,0.24)] transition hover:bg-[#9f2537] md:min-h-0 md:w-auto md:px-5 md:py-3 md:text-sm"
+            className="inline-flex min-h-11 w-full max-w-[290px] items-center justify-center gap-2 rounded-md bg-[#ff7a00] px-4 py-2.5 text-sm font-black text-white shadow-[0_14px_30px_rgba(0,0,0,0.32)] ring-1 ring-white/20 transition hover:bg-[#d95f00] md:w-auto"
           >
-            <MessageCircle size={18} />
+            <MessageCircle size={17} />
             WhatsApp Now
           </a>
           <a
             href={siteConfig.phoneHref}
-            className="inline-flex min-h-12 w-full max-w-[330px] items-center justify-center gap-2 rounded-md border border-white/24 bg-black/10 px-5 py-3 text-sm font-bold text-white backdrop-blur transition hover:bg-white/10 md:min-h-0 md:w-auto"
+            className="inline-flex min-h-11 w-full max-w-[290px] items-center justify-center gap-2 rounded-md border border-[#8ce8f1]/55 bg-[#073b63]/54 px-4 py-2.5 text-sm font-bold text-white shadow-[0_12px_28px_rgba(0,0,0,0.24)] backdrop-blur transition hover:bg-[#0b8fa4]/55 md:w-auto"
           >
-            <Phone size={18} />
+            <Phone size={17} />
             Call {siteConfig.phone}
           </a>
         </div>
@@ -145,8 +146,8 @@ export default function HeroCarousel() {
               onClick={() => setActiveIndex(index)}
               className={`h-2.5 rounded-full transition-all ${
                 index === activeIndex
-                  ? "w-9 bg-[#e4f06a]"
-                  : "w-2.5 bg-white/45 hover:bg-white/70"
+                  ? "w-9 bg-[#ff7a00]"
+                  : "w-2.5 bg-[#8ce8f1]/55 hover:bg-[#8ce8f1]"
               }`}
             />
           ))}

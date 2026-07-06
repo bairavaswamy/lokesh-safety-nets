@@ -69,7 +69,7 @@ export default function ProjectsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f6f7f2] text-[#20221c]">
+    <div className="min-h-screen bg-[#f4f8fb] text-[#073b63]">
       <Navbar />
 
       <main>
@@ -80,13 +80,13 @@ export default function ProjectsPage() {
 
         <section className="bg-white px-6 py-14 md:py-20">
           <div className="mx-auto max-w-7xl">
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#6d8c35]">
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#0ba7b6]">
               Work gallery
             </p>
-            <h1 className="mt-4 max-w-4xl text-4xl font-bold leading-tight text-[#20221c] md:text-6xl">
+            <h1 className="mt-4 max-w-4xl text-4xl font-bold leading-tight text-[#073b63] md:text-6xl">
               Installation visuals for home safety work
             </h1>
-            <p className="mt-5 max-w-2xl text-lg leading-8 text-[#606451]">
+            <p className="mt-5 max-w-2xl text-lg leading-8 text-[#526b78]">
               A clean visual set for balcony protection, invisible grills,
               pigeon control, sports net enclosures, and bird spike placements.
             </p>
@@ -99,7 +99,7 @@ export default function ProjectsPage() {
               <Link
                 key={service.slug}
                 href={`/services/${service.slug}`}
-                className="group overflow-hidden rounded-lg border border-[#dfe5d2] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+                className="group overflow-hidden rounded-lg border border-[#d7e8ee] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
               >
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <Image
@@ -111,13 +111,13 @@ export default function ProjectsPage() {
                   />
                 </div>
                 <div className="p-5">
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8c35]">
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0ba7b6]">
                     {service.shortTitle}
                   </p>
-                  <h2 className="mt-3 text-xl font-bold text-[#20221c]">
+                  <h2 className="mt-3 text-xl font-bold text-[#073b63]">
                     {service.title}
                   </h2>
-                  <p className="mt-2 text-sm leading-6 text-[#606451]">
+                  <p className="mt-2 text-sm leading-6 text-[#526b78]">
                     {service.summary}
                   </p>
                 </div>
@@ -126,7 +126,7 @@ export default function ProjectsPage() {
           </div>
         </section>
 
-        <section className="bg-[#20221c] px-6 py-14 text-center text-white">
+        <section className="bg-[#073b63] px-6 py-14 text-center text-white">
           <h2 className="text-3xl font-bold">Need a similar installation?</h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-white/70">
             Send your service type and location pincode for a quote.
@@ -137,7 +137,7 @@ export default function ProjectsPage() {
             )}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-6 inline-block rounded-lg bg-[#c73549] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#9f2537]"
+            className="mt-6 inline-block rounded-lg bg-[#ff7a00] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#d95f00]"
           >
             Request Quote
           </a>

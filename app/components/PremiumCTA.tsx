@@ -6,7 +6,7 @@ export default function PremiumCTA() {
       href={whatsappLink(`Hi, I need a free quote from ${siteConfig.appName}.`)}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center justify-center rounded-lg bg-[#c73549] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#c73549]/20 transition hover:bg-[#9f2537]"
+      className="inline-flex items-center justify-center rounded-lg bg-[#ff7a00] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#ff7a00]/20 transition hover:bg-[#d95f00]"
     >
       Get Free Quote
     </a>

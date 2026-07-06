@@ -39,7 +39,7 @@ export const homeServicePages: HomeServicePageContent[] = [
       "Netting for open shafts, service pockets, pipe gaps, and hard-to-clean duct openings.",
     description:
       "Duct area nets close open service pockets while keeping air movement and maintenance access in mind.",
-    image: "/generated/home-duct-area-nets.webp",
+    image: "/generated/home-duct-area-nets-v2.webp",
     heroAlt: "Duct area net fitted around a service opening",
     imageCaption:
       "Duct netting should close the entry route without making pipe access difficult later.",
@@ -149,7 +149,7 @@ export const homeServicePages: HomeServicePageContent[] = [
       "Lightweight netting for open windows, child-use rooms, pets, and ventilation-friendly coverage.",
     description:
       "Window safety nets add a light barrier for open windows while keeping air and daylight moving through the room.",
-    image: "/generated/home-window-safety-nets.webp",
+    image: "/generated/home-window-safety-nets-v2.webp",
     heroAlt: "Window safety net fitted across a bright window opening",
     imageCaption:
       "A window safety net should sit cleanly around the frame without disturbing normal window use.",
@@ -259,7 +259,7 @@ export const homeServicePages: HomeServicePageContent[] = [
       "Netting for exposed terrace sides, roof edges, upper-floor openings, and safety-focused coverage.",
     description:
       "Terrace safety nets help reduce risk around exposed roof edges while keeping the open space usable.",
-    image: "/generated/home-terrace-safety-nets.webp",
+    image: "/generated/home-terrace-safety-nets-v2.webp",
     heroAlt: "Terrace safety net fitted along an exposed roof edge",
     imageCaption:
       "Terrace netting should protect the risky edge without turning the roof into an awkward enclosure.",
@@ -369,7 +369,7 @@ export const homeServicePages: HomeServicePageContent[] = [
       "Clearer netting for balconies, windows, and openings where the view should stay soft.",
     description:
       "Transparent nets provide a lighter visual finish for openings that need coverage without a heavy look.",
-    image: "/generated/home-transparent-nets.webp",
+    image: "/generated/home-transparent-nets-v2.webp",
     heroAlt: "Transparent net fitted across a bright balcony opening",
     imageCaption:
       "Transparent netting is chosen when the opening needs coverage but should still feel visually open.",
@@ -479,7 +479,7 @@ export const homeServicePages: HomeServicePageContent[] = [
       "Netting for terrace cricket, practice corners, play edges, and spaces near glass or roads.",
     description:
       "Ball stop nets reduce stray-ball movement around play and practice spaces.",
-    image: "/generated/home-ball-stop-nets.webp",
+    image: "/generated/home-ball-stop-nets-v2.webp",
     heroAlt: "Ball stop net fitted around a compact practice space",
     imageCaption:
       "Ball stop netting should follow the ball path instead of covering every side without reason.",
@@ -589,7 +589,7 @@ export const homeServicePages: HomeServicePageContent[] = [
       "Netting for pet-use balconies, window openings, railing gaps, and corners that need tighter edges.",
     description:
       "Pet safety nets help close risky openings while keeping air, light, and daily use practical.",
-    image: "/generated/home-pet-safety-nets.webp",
+    image: "/generated/home-pet-safety-nets-v2.webp",
     heroAlt: "Pet safety net fitted across a balcony railing opening",
     imageCaption:
       "Pet safety netting needs extra attention at the lower edge and corners.",
@@ -699,7 +699,7 @@ export const homeServicePages: HomeServicePageContent[] = [
       "Stronger net planning for exposed balconies, windows, and openings that need tougher coverage.",
     description:
       "Monkey safety nets use stronger outdoor planning for openings that face heavier movement and pressure.",
-    image: "/generated/home-monkey-safety-nets.webp",
+    image: "/generated/home-monkey-safety-nets-v2.webp",
     heroAlt: "Stronger safety net fitted across an exposed balcony opening",
     imageCaption:
       "Stronger outdoor netting needs better edge support, not only thicker material.",

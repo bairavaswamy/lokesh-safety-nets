@@ -19,24 +19,22 @@ export type BangaloreGmbPoint = {
 const mapEmbedUrl = (address: string) =>
   `https://maps.google.com/maps?q=${encodeURIComponent(address)}&z=15&output=embed`;
 
+const mathikereMapPoint = "13.0315747,77.5535125";
+
 export const bangaloreGmbPoints: BangaloreGmbPoint[] = [
   {
     id: "bangalore-mathikere",
     businessName: "Lokesh Safety Solutions",
     shortName: "Mathikere",
-    address:
-      "39, 1st Main Rd, Muthyala Nagar, Gokula Extension, Mathikere, Bengaluru, Karnataka 560054",
+    address: "Mathikere, Bengaluru, Karnataka 560054",
     city: "Bengaluru",
     region: "Karnataka",
     pincode: "560054",
-    mapUrl:
-      "https://maps.google.com/maps/search/39%2C%201st%20Main%20Rd%2C%20Muthyala%20Nagar%2C%20Gokula%20Extension%2C%20Mathikere%2C%20Bengaluru%2C%20Karnataka%20560054%2C%20India/@13.040323031727784,77.55350176244974,17z?hl=en",
-    mapEmbedUrl: mapEmbedUrl(
-      "39, 1st Main Rd, Muthyala Nagar, Gokula Extension, Mathikere, Bengaluru, Karnataka 560054"
-    ),
+    mapUrl: `https://maps.google.com/?q=${mathikereMapPoint}`,
+    mapEmbedUrl: mapEmbedUrl(mathikereMapPoint),
     geo: {
-      latitude: 13.040323031727784,
-      longitude: 77.55350176244974,
+      latitude: 13.0315747,
+      longitude: 77.5535125,
     },
   },
   {

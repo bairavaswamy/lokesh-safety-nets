@@ -25,7 +25,7 @@ const publishedAreaPaths = new Set(
 );
 
 const config = {
-  siteUrl: "https://bangaloresafetynets.com",
+  siteUrl: "https://lokeshsafetynets.com",
   generateRobotsTxt: true,
   changefreq: "weekly",
   priority: 0.7,

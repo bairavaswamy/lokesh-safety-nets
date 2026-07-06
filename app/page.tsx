@@ -49,8 +49,8 @@ const tickerText =
 
 const trustStats = [
   {
-    title: "Bangalore + Mysuru",
-    text: "Important service areas kept clear and easy to browse.",
+    title: "3-city coverage",
+    text: "Bangalore, Mysuru, and Mangalore service areas kept clear and easy to browse.",
     icon: MapPin,
   },
   {
@@ -162,7 +162,7 @@ export default function Page() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f6f7f2] text-[#20221c]">
+    <div className="min-h-screen bg-[#f4f8fb] text-[#073b63]">
       <Navbar />
 
       <main>
@@ -173,7 +173,7 @@ export default function Page() {
           }}
         />
 
-        <div className="offer-ticker border-y border-[#dfe5d2] bg-[#20221c] text-white">
+        <div className="offer-ticker border-y border-[#d7e8ee] bg-[#073b63] text-white">
           <div className="offer-ticker-track text-sm font-bold">
             {[0, 1, 2, 3].map((item) => (
               <span
@@ -189,7 +189,7 @@ export default function Page() {
 
         <HeroCarousel />
 
-        <section className="bg-[#f6f7f2] px-6 py-8">
+        <section className="bg-[#f4f8fb] px-6 py-8">
           <div className="mx-auto grid max-w-7xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {trustStats.map((item) => {
               const Icon = item.icon;
@@ -197,16 +197,16 @@ export default function Page() {
               return (
                 <article
                   key={item.title}
-                  className="flex gap-3 rounded-lg border border-[#dfe5d2] bg-white p-4"
+                  className="flex gap-3 rounded-lg border border-[#d7e8ee] bg-white p-4"
                 >
-                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#eef2df] text-[#546a2f]">
+                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#e8f6f8] text-[#0b8fa4]">
                     <Icon size={20} />
                   </div>
                   <div>
-                    <h2 className="text-sm font-black text-[#20221c]">
+                    <h2 className="text-sm font-black text-[#073b63]">
                       {item.title}
                     </h2>
-                    <p className="mt-1 text-sm leading-5 text-[#606451]">
+                    <p className="mt-1 text-sm leading-5 text-[#526b78]">
                       {item.text}
                     </p>
                   </div>
@@ -223,13 +223,13 @@ export default function Page() {
         <section className="bg-white px-6 py-14 md:py-20">
           <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.36fr_0.64fr]">
             <div>
-              <p className="text-sm font-black uppercase tracking-[0.14em] text-[#6d8c35]">
+              <p className="text-sm font-black uppercase tracking-[0.14em] text-[#0ba7b6]">
                 Match The Work
               </p>
-              <h2 className="mt-3 text-3xl font-black text-[#20221c] md:text-5xl">
+              <h2 className="mt-3 text-3xl font-black text-[#073b63] md:text-5xl">
                 Start with the problem, not the product.
               </h2>
-              <p className="mt-4 text-sm leading-6 text-[#606451]">
+              <p className="mt-4 text-sm leading-6 text-[#526b78]">
                 A balcony opening, duct entry, window, terrace, and narrow
                 ledge all need different planning.
               </p>
@@ -240,23 +240,23 @@ export default function Page() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="group grid gap-4 rounded-lg border border-[#dfe5d2] bg-white p-5 transition hover:border-[#c73549] md:grid-cols-[0.45fr_0.55fr]"
+                  className="group grid gap-4 rounded-lg border border-[#d7e8ee] bg-white p-5 transition hover:border-[#ff7a00] md:grid-cols-[0.45fr_0.55fr]"
                 >
                   <div>
-                    <p className="text-sm font-black text-[#20221c]">
+                    <p className="text-sm font-black text-[#073b63]">
                       {item.need}
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-[#606451]">
+                    <p className="mt-2 text-sm leading-6 text-[#526b78]">
                       {item.note}
                     </p>
                   </div>
-                  <div className="flex items-center justify-between gap-4 rounded-lg bg-[#eef2df] px-4 py-3">
-                    <span className="text-sm font-black text-[#546a2f]">
+                  <div className="flex items-center justify-between gap-4 rounded-lg bg-[#e8f6f8] px-4 py-3">
+                    <span className="text-sm font-black text-[#0b8fa4]">
                       {item.service}
                     </span>
                     <ArrowUpRight
                       size={18}
-                      className="shrink-0 text-[#c73549] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      className="shrink-0 text-[#ff7a00] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     />
                   </div>
                 </Link>
@@ -267,25 +267,25 @@ export default function Page() {
 
         <section
           id="home-requests"
-          className="bg-[#eef2df] px-6 py-14 md:py-20"
+          className="bg-[#e8f6f8] px-6 py-14 md:py-20"
         >
           <div className="mx-auto max-w-7xl">
             <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div className="max-w-3xl">
-                <p className="text-sm font-black uppercase tracking-[0.14em] text-[#6d8c35]">
+                <p className="text-sm font-black uppercase tracking-[0.14em] text-[#0ba7b6]">
                   Home Services
                 </p>
-                <h2 className="mt-3 text-3xl font-black text-[#20221c] md:text-5xl">
+                <h2 className="mt-3 text-3xl font-black text-[#073b63] md:text-5xl">
                   Quick pages for specific openings.
                 </h2>
-                <p className="mt-4 text-sm leading-6 text-[#606451]">
+                <p className="mt-4 text-sm leading-6 text-[#526b78]">
                   Short pages for the exact type of opening or safety concern,
                   from duct covers to pet and terrace protection.
                 </p>
               </div>
               <Link
                 href="/services/duct-area-nets"
-                className="inline-flex w-max items-center gap-2 rounded-md bg-[#20221c] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#343827]"
+                className="inline-flex w-max items-center gap-2 rounded-md bg-[#073b63] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#143d5b]"
               >
                 Start With Duct Nets
                 <ArrowUpRight size={18} />
@@ -297,7 +297,7 @@ export default function Page() {
                 <Link
                   key={card.title}
                   href={card.href}
-                  className={`group relative overflow-hidden rounded-lg bg-[#20221c] text-white ${
+                  className={`group relative overflow-hidden rounded-lg bg-[#073b63] text-white ${
                     index === 0
                       ? "lg:col-span-6 lg:row-span-2"
                       : index < 3
@@ -314,7 +314,7 @@ export default function Page() {
                   />
                   <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(32,34,28,0.1)_0%,rgba(32,34,28,0.82)_100%)]" />
                   <div className="absolute inset-x-0 bottom-0 p-5">
-                    <span className="text-xs font-black uppercase tracking-[0.14em] text-[#e4f06a]">
+                    <span className="text-xs font-black uppercase tracking-[0.14em] text-[#ffb347]">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <span className="mt-2 flex items-start justify-between gap-4">
@@ -326,7 +326,7 @@ export default function Page() {
                           {card.text}
                         </span>
                       </span>
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/14 text-[#e4f06a] backdrop-blur">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/14 text-[#ffb347] backdrop-blur">
                         <ArrowUpRight size={18} />
                       </span>
                     </span>
@@ -337,16 +337,16 @@ export default function Page() {
           </div>
         </section>
 
-        <section className="bg-[#f6f7f2] px-6 py-14 md:py-20">
+        <section className="bg-[#f4f8fb] px-6 py-14 md:py-20">
           <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.35fr_0.65fr]">
             <div>
-              <p className="text-sm font-black uppercase tracking-[0.14em] text-[#6d8c35]">
+              <p className="text-sm font-black uppercase tracking-[0.14em] text-[#0ba7b6]">
                 How It Works
               </p>
-              <h2 className="mt-3 text-3xl font-black text-[#20221c] md:text-5xl">
+              <h2 className="mt-3 text-3xl font-black text-[#073b63] md:text-5xl">
                 Three details are enough to start.
               </h2>
-              <p className="mt-4 text-sm leading-6 text-[#606451]">
+              <p className="mt-4 text-sm leading-6 text-[#526b78]">
                 Service type, photos, and pincode help us reply before a
                 site visit.
               </p>
@@ -356,15 +356,15 @@ export default function Page() {
               {steps.map((step, index) => (
                 <article
                   key={step.title}
-                  className="rounded-lg border border-[#dfe5d2] bg-white p-5"
+                  className="rounded-lg border border-[#d7e8ee] bg-white p-5"
                 >
-                  <div className="mb-5 grid h-11 w-11 place-items-center rounded-full bg-[#546a2f] text-sm font-black text-white">
+                  <div className="mb-5 grid h-11 w-11 place-items-center rounded-full bg-[#0b8fa4] text-sm font-black text-white">
                     {index + 1}
                   </div>
-                  <h3 className="text-xl font-black text-[#20221c]">
+                  <h3 className="text-xl font-black text-[#073b63]">
                     {step.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-6 text-[#606451]">
+                  <p className="mt-3 text-sm leading-6 text-[#526b78]">
                     {step.text}
                   </p>
                 </article>
@@ -376,13 +376,13 @@ export default function Page() {
         <section className="bg-white px-6 py-14 md:py-20">
           <div className="mx-auto max-w-7xl">
             <div className="max-w-3xl">
-              <p className="text-sm font-black uppercase tracking-[0.14em] text-[#c73549]">
+              <p className="text-sm font-black uppercase tracking-[0.14em] text-[#ff7a00]">
                 Vision & Mission
               </p>
-              <h2 className="mt-3 text-3xl font-black text-[#20221c] md:text-5xl">
+              <h2 className="mt-3 text-3xl font-black text-[#073b63] md:text-5xl">
                 Simple work, clear choices.
               </h2>
-              <p className="mt-4 text-sm leading-6 text-[#606451]">
+              <p className="mt-4 text-sm leading-6 text-[#526b78]">
                 We want the fitting to solve the real problem and still keep
                 the space easy to use.
               </p>
@@ -395,15 +395,15 @@ export default function Page() {
                 return (
                   <article
                     key={item.title}
-                    className="rounded-lg border border-[#dfe5d2] bg-[#f6f7f2] p-5"
+                    className="rounded-lg border border-[#d7e8ee] bg-[#f4f8fb] p-5"
                   >
-                    <div className="mb-5 grid h-11 w-11 place-items-center rounded-full bg-[#20221c] text-[#e4f06a]">
+                    <div className="mb-5 grid h-11 w-11 place-items-center rounded-full bg-[#073b63] text-[#ffb347]">
                       <Icon size={20} />
                     </div>
-                    <h3 className="text-xl font-black text-[#20221c]">
+                    <h3 className="text-xl font-black text-[#073b63]">
                       {item.title}
                     </h3>
-                    <p className="mt-3 text-sm leading-6 text-[#606451]">
+                    <p className="mt-3 text-sm leading-6 text-[#526b78]">
                       {item.text}
                     </p>
                   </article>
@@ -413,10 +413,10 @@ export default function Page() {
           </div>
         </section>
 
-        <section className="bg-[#20221c] px-6 py-14 text-white md:py-20">
+        <section className="bg-[#073b63] px-6 py-14 text-white md:py-20">
           <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
             <div>
-              <p className="inline-flex items-center gap-2 text-sm font-black uppercase tracking-[0.14em] text-[#e4f06a]">
+              <p className="inline-flex items-center gap-2 text-sm font-black uppercase tracking-[0.14em] text-[#ffb347]">
                 <ShieldCheck size={18} />
                 Ready to check your site
               </p>
@@ -438,7 +438,7 @@ export default function Page() {
                 ].map((item) => (
                   <div key={item} className="flex gap-2 text-sm text-white/78">
                     <CheckCircle2
-                      className="mt-0.5 shrink-0 text-[#e4f06a]"
+                      className="mt-0.5 shrink-0 text-[#ffb347]"
                       size={18}
                     />
                     <span>{item}</span>
@@ -452,7 +452,7 @@ export default function Page() {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-md bg-[#c73549] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#9f2537]"
+                  className="inline-flex items-center gap-2 rounded-md bg-[#ff7a00] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#d95f00]"
                 >
                   <MessageCircle size={18} />
                   Send on WhatsApp

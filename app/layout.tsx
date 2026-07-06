@@ -21,11 +21,13 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.appName}`,
   },
   description:
-    "Balcony safety nets, pigeon safety nets, invisible grills, sports nets, and bird spikes installation across Bangalore service locations.",
+    "Balcony safety nets, pigeon safety nets, invisible grills, sports nets, and bird spikes installation across Bangalore, Mysuru, and Mangalore service locations.",
   keywords: [
     siteConfig.appName,
     ...services.map((service) => service.title),
     "Bangalore safety nets",
+    "Mysuru safety nets",
+    "Mangalore safety nets",
     "balcony safety net installation",
     "bird spikes installation",
   ],
@@ -33,11 +35,11 @@ export const metadata: Metadata = {
   creator: siteConfig.appName,
   publisher: siteConfig.appName,
   icons: {
-    icon: [{ url: siteConfig.logo, type: "image/svg+xml" }],
-    apple: [{ url: siteConfig.logo, type: "image/svg+xml" }],
+    icon: [{ url: siteConfig.logoIcon, type: "image/png" }],
+    apple: [{ url: "/apple-touch-icon.png", type: "image/png" }],
   },
   alternates: {
-    canonical: siteConfig.siteUrl,
+    canonical: absoluteUrl("/"),
   },
   openGraph: {
     title: siteConfig.appName,
@@ -60,7 +62,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteConfig.appName,
     description:
-      "Safety net and invisible grill installation across Bangalore service areas.",
+      "Safety net and invisible grill installation across Bangalore, Mysuru, and Mangalore service areas.",
     images: [absoluteUrl(siteConfig.image)],
   },
   robots: {
@@ -79,7 +81,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#20221c",
+  themeColor: "#073b63",
 };
 
 export default function RootLayout({
@@ -89,7 +91,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en-IN" suppressHydrationWarning>
-      <body className={`${inter.className} bg-[#f6f7f2] text-[#20221c] antialiased`}>
+      <body className={`${inter.className} bg-[#f4f8fb] text-[#073b63] antialiased`}>
         {children}
         <FloatingButtons />
       </body>
