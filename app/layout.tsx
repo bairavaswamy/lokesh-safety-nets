@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { GoogleTagManager } from "@next/third-parties/google";
 import FloatingButtons from "@/app/components/FloatingButtons";
 import {
   absoluteUrl,
@@ -81,7 +82,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#073b63",
+  themeColor: "#06121f",
 };
 
 export default function RootLayout({
@@ -91,7 +92,17 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en-IN" suppressHydrationWarning>
-      <body className={`${inter.className} bg-[#f4f8fb] text-[#073b63] antialiased`}>
+      <body className={`${inter.className} site-dark-theme bg-[#06121f] text-[#e6f6ff] antialiased`}>
+        <GoogleTagManager gtmId={siteConfig.googleTagManagerId} />
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${siteConfig.googleTagManagerId}`}
+            height="0"
+            width="0"
+            title="Google Tag Manager"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
         {children}
         <FloatingButtons />
       </body>

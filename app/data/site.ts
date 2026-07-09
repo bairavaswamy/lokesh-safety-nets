@@ -44,6 +44,7 @@ export const siteConfig = {
   image: "/generated/bangalore-safety-nets-hero-home.webp",
   logo: "/generated/lokesh-safety-nets-logo.webp",
   logoIcon: "/favicon.png",
+  googleTagManagerId: "GTM-W9959FMW",
   socialHandle: "lokeshsafetyents",
   socialLinks: [
     {

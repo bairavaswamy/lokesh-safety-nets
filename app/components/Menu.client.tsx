@@ -102,7 +102,7 @@ export default function MenuClient({ open, onClose }: Props) {
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
             transition={{ type: "spring", damping: 28, stiffness: 210 }}
-            className="fixed left-0 top-0 z-[100] h-full w-[min(90vw,380px)] overflow-y-auto border-r border-white/10 bg-[#073b63] text-white shadow-2xl"
+            className="site-nav-panel fixed left-0 top-0 z-[100] h-full w-[min(90vw,380px)] overflow-y-auto border-r border-white/10 bg-[#073b63] text-white shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
                 <div>

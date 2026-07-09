@@ -49,23 +49,23 @@ const tickerText =
 
 const trustStats = [
   {
-    title: "3-city coverage",
-    text: "Bangalore, Mysuru, and Mangalore service areas kept clear and easy to browse.",
+    title: "Bangalore, Mysuru & Mangalore",
+    text: "Installation support for homes, apartments, terraces, and utility spaces across all three cities.",
     icon: MapPin,
   },
   {
-    title: "Photos first",
-    text: "Send the opening before booking a measurement visit.",
+    title: "Photo Check Before Visit",
+    text: "Share balcony, window, duct, or terrace photos on WhatsApp before scheduling a measurement.",
     icon: Camera,
   },
   {
-    title: "Daily response",
-    text: "Calls and WhatsApp support from 8 AM to 9 PM.",
+    title: "Daily 8 AM-9 PM Response",
+    text: "Call or message any day for quick safety net and invisible grill installation support.",
     icon: Clock,
   },
   {
-    title: "Two numbers",
-    text: "Main and second number available for faster enquiry.",
+    title: "Main & Alternate Calls",
+    text: "Reach us on either number for faster quotes, photo checks, and booking updates.",
     icon: PhoneCall,
   },
 ];
@@ -173,6 +173,8 @@ export default function Page() {
           }}
         />
 
+        <HeroCarousel />
+
         <div className="offer-ticker border-y border-[#d7e8ee] bg-[#073b63] text-white">
           <div className="offer-ticker-track text-sm font-bold">
             {[0, 1, 2, 3].map((item) => (
@@ -186,8 +188,6 @@ export default function Page() {
             ))}
           </div>
         </div>
-
-        <HeroCarousel />
 
         <section className="bg-[#f4f8fb] px-6 py-8">
           <div className="mx-auto grid max-w-7xl gap-3 sm:grid-cols-2 lg:grid-cols-4">

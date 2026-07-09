@@ -67,7 +67,7 @@ export default function HeroCarousel() {
   };
 
   return (
-    <section className="relative min-h-[520px] overflow-hidden bg-[#073b63] text-white md:min-h-[600px]">
+    <section className="relative min-h-[620px] overflow-hidden bg-[#073b63] text-white md:min-h-[720px]">
       {heroSlides.map((slide, index) => (
         <Image
           key={slide.image}
@@ -84,13 +84,13 @@ export default function HeroCarousel() {
       ))}
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,37,64,0.72)_0%,rgba(7,59,99,0.42)_46%,rgba(5,37,64,0.76)_100%)] md:bg-[linear-gradient(90deg,rgba(5,37,64,0.84)_0%,rgba(7,59,99,0.62)_38%,rgba(7,59,99,0.22)_68%,rgba(7,59,99,0.06)_100%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(11,167,182,0.13),transparent_60%)] md:bg-[radial-gradient(circle_at_28%_52%,rgba(11,167,182,0.18),transparent_44%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#f4f8fb] to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#06121f] to-transparent" />
 
       <button
         type="button"
         aria-label="Previous hero slide"
         onClick={() => moveSlide(-1)}
-        className="absolute left-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/16 bg-[#073b63]/42 text-white backdrop-blur transition hover:bg-[#073b63]/62 md:left-6 md:h-12 md:w-12"
+        className="absolute -left-2 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/16 bg-[#073b63]/42 text-white backdrop-blur transition hover:bg-[#073b63]/62 md:left-6 md:h-12 md:w-12"
       >
         <ChevronLeft size={22} />
       </button>
@@ -98,12 +98,12 @@ export default function HeroCarousel() {
         type="button"
         aria-label="Next hero slide"
         onClick={() => moveSlide(1)}
-        className="absolute right-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/16 bg-[#073b63]/42 text-white backdrop-blur transition hover:bg-[#073b63]/62 md:right-6 md:h-12 md:w-12"
+        className="absolute -right-2 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/16 bg-[#073b63]/42 text-white backdrop-blur transition hover:bg-[#073b63]/62 md:right-6 md:h-12 md:w-12"
       >
         <ChevronRight size={22} />
       </button>
 
-      <div className="relative mx-auto flex min-h-[520px] max-w-7xl flex-col items-center justify-center px-8 py-12 text-center md:min-h-[600px] md:items-start md:px-20 md:py-16 md:text-left lg:px-24">
+      <div className="relative mx-auto flex min-h-[620px] max-w-7xl flex-col items-center justify-center px-8 py-16 text-center md:min-h-[720px] md:items-start md:px-20 md:py-20 md:text-left lg:px-24">
         <p className="text-sm font-black uppercase tracking-[0.14em] text-[#8ce8f1] drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
           {siteConfig.appName}
         </p>

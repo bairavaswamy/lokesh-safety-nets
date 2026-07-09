@@ -127,20 +127,21 @@ function Navbar() {
   const isStandaloneServicePage = homeServicePages.some(
     (service) => normalizedPathname === `/services/${service.slug}`
   );
+  const isHomePage = normalizedPathname === "/";
 
   return (
     <>
       <div className="fixed left-0 top-0 z-[80] flex w-full justify-center px-4 pt-4">
         <header
-          className={`w-full max-w-7xl rounded-xl border transition ${
+          className={`site-nav-light w-full max-w-7xl rounded-xl border transition ${
             scrolled
               ? "border-[#0b8fa4]/15 bg-white/95 shadow-xl shadow-[#0b8fa4]/10 backdrop-blur"
-              : "border-white/20 bg-white/80 backdrop-blur"
+              : "border-[#d7e8ee] bg-white/95 shadow-lg shadow-[#0b8fa4]/10 backdrop-blur"
           }`}
         >
           <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
             <Link href="/" className="flex shrink-0 items-center">
-              <span className="relative block h-12 w-[202px] md:h-14 md:w-[236px]">
+              <span className="relative block h-12 w-[202px] overflow-hidden rounded-lg bg-white md:h-14 md:w-[236px]">
                 <Image
                   src={siteConfig.logo}
                   alt={`${siteConfig.appName} logo`}
@@ -239,7 +240,7 @@ function Navbar() {
         </header>
       </div>
 
-      <div className="h-24" />
+      {!isHomePage && <div className="h-24" />}
       <MenuClient open={open} onClose={() => setOpen(false)} />
     </>
   );
