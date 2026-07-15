@@ -31,7 +31,7 @@ export const siteConfig = {
   secondaryPhone: "+91 85220 76749",
   secondaryPhoneHref: "tel:+918522076749",
   whatsappNumber: "919008658808",
-  email: "hello@lokeshsafetynets.com",
+  email: "lokeshsafetynets@gmail.com",
   address: primaryBangaloreGmbPoint.address,
   city: "Bangalore",
   region: "Karnataka",

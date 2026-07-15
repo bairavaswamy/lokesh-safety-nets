@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUp, MessageCircle, Phone } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import { homeServicePages } from "@/app/data/home-service-pages";
 import { siteConfig, whatsappLink } from "@/app/data/site";
 
@@ -26,6 +27,13 @@ export default function FloatingButtons() {
   return (
     <>
       <div className="fixed bottom-5 right-4 z-50 flex flex-col gap-3 sm:right-5">
+        <a
+          href={siteConfig.phoneHref}
+          aria-label="Call now"
+          className="grid h-12 w-12 place-items-center rounded-full bg-[#ff7a00] text-white shadow-xl transition hover:scale-105"
+        >
+          <Phone size={21} />
+        </a>
         {isStandaloneServicePage ? (
           <Link
             href="/contact"
@@ -40,18 +48,11 @@ export default function FloatingButtons() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Chat on WhatsApp"
-            className="grid h-12 w-12 place-items-center rounded-full bg-[#0ba7b6] text-white shadow-xl transition hover:scale-105"
+            className="grid h-12 w-12 place-items-center rounded-full bg-[#25d366] text-white shadow-xl transition hover:scale-105"
           >
-            <MessageCircle size={22} />
+            <FaWhatsapp size={25} />
           </a>
         )}
-        <a
-          href={siteConfig.phoneHref}
-          aria-label="Call now"
-          className="grid h-12 w-12 place-items-center rounded-full bg-[#ff7a00] text-white shadow-xl transition hover:scale-105"
-        >
-          <Phone size={21} />
-        </a>
         {showTop && (
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

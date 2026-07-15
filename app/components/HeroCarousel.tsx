@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { siteConfig, whatsappLink } from "@/app/data/site";
 import { ChevronLeft, ChevronRight, MessageCircle, Phone } from "lucide-react";
 
@@ -50,6 +50,7 @@ const heroSlides = [
 
 export default function HeroCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const activeSlide = heroSlides[activeIndex];
 
   useEffect(() => {
@@ -66,8 +67,34 @@ export default function HeroCarousel() {
     );
   };
 
+  const handleTouchStart = (event: TouchEvent<HTMLElement>) => {
+    const touch = event.changedTouches[0];
+    touchStart.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchEnd = (event: TouchEvent<HTMLElement>) => {
+    if (!touchStart.current) {
+      return;
+    }
+
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - touchStart.current.x;
+    const deltaY = touch.clientY - touchStart.current.y;
+    touchStart.current = null;
+
+    if (Math.abs(deltaX) < 48 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) {
+      return;
+    }
+
+    moveSlide(deltaX < 0 ? 1 : -1);
+  };
+
   return (
-    <section className="relative min-h-[620px] overflow-hidden bg-[#073b63] text-white md:min-h-[720px]">
+    <section
+      className="relative min-h-[620px] touch-pan-y overflow-hidden bg-[#073b63] text-white md:min-h-[720px]"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
       {heroSlides.map((slide, index) => (
         <Image
           key={slide.image}
@@ -90,7 +117,7 @@ export default function HeroCarousel() {
         type="button"
         aria-label="Previous hero slide"
         onClick={() => moveSlide(-1)}
-        className="absolute -left-2 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/16 bg-[#073b63]/42 text-white backdrop-blur transition hover:bg-[#073b63]/62 md:left-6 md:h-12 md:w-12"
+        className="absolute -left-2 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/16 bg-[#073b63]/42 text-white backdrop-blur transition hover:bg-[#073b63]/62 md:left-6 md:grid md:h-12 md:w-12"
       >
         <ChevronLeft size={22} />
       </button>
@@ -98,7 +125,7 @@ export default function HeroCarousel() {
         type="button"
         aria-label="Next hero slide"
         onClick={() => moveSlide(1)}
-        className="absolute -right-2 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/16 bg-[#073b63]/42 text-white backdrop-blur transition hover:bg-[#073b63]/62 md:right-6 md:h-12 md:w-12"
+        className="absolute -right-2 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/16 bg-[#073b63]/42 text-white backdrop-blur transition hover:bg-[#073b63]/62 md:right-6 md:grid md:h-12 md:w-12"
       >
         <ChevronRight size={22} />
       </button>
@@ -113,11 +140,6 @@ export default function HeroCarousel() {
         <p className="mt-5 max-w-xl text-lg font-semibold leading-7 text-white/92 drop-shadow-[0_3px_16px_rgba(0,0,0,0.68)] md:text-xl md:leading-8">
           {activeSlide.text}
         </p>
-        <p className="mt-3 max-w-xl text-sm font-bold leading-6 text-[#d8f7fb] drop-shadow-[0_3px_14px_rgba(0,0,0,0.65)]">
-          Bangalore, Mysuru, and Mangalore homes. Send photos first, then book
-          a site check.
-        </p>
-
         <div className="mt-6 flex w-full flex-col items-center gap-2.5 md:w-auto md:flex-row md:items-start">
           <a
             href={whatsappLink(activeSlide.prompt)}
